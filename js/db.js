@@ -1,0 +1,280 @@
+/**
+ * Local IndexedDB database for Daily Behavior & Health Tracker.
+ * Stores daily records in `entries` (keyed by YYYY-MM-DD) and preferences in `settings`.
+ */
+(function () {
+  const DB_NAME = 'daily_behavior_tracker_v1';
+  const DB_VERSION = 1;
+  const STORE_ENTRIES = 'entries';
+  const STORE_SETTINGS = 'settings';
+
+  const DEFAULT_TRANSGRESSIONS = [
+    { id: 'junk', name: 'Junk Food' },
+    { id: 'soda_alcohol', name: 'Soda/Alcohol' },
+    { id: 'oversized_portions', name: 'Oversized Portions' }
+  ];
+
+  const DEFAULT_EXERCISES = [
+    { id: 'zone2', name: 'Zone 2', weeklyGoal: 3 },
+    { id: 'zone5', name: 'Zone 5', weeklyGoal: 1 },
+    { id: 'strength', name: 'Strength', weeklyGoal: 3 },
+    { id: 'flexibility', name: 'Flexibility', weeklyGoal: 3 },
+    { id: 'balance', name: 'Balance', weeklyGoal: 2 }
+  ];
+
+  const DEFAULT_SETTINGS = {
+    theme: 'light',
+    accent: 'sage',
+    sleepGoal: 7.5,
+    heightFeet: 5,
+    heightInches: 10,
+    transgressions: DEFAULT_TRANSGRESSIONS,
+    exercises: DEFAULT_EXERCISES,
+    sheetsWebhookUrl: '',
+    lastSyncAt: null
+  };
+
+  let dbPromise = null;
+
+  function openDb() {
+    if (dbPromise) return dbPromise;
+    dbPromise = new Promise((resolve, reject) => {
+      const req = indexedDB.open(DB_NAME, DB_VERSION);
+      req.onupgradeneeded = (event) => {
+        const db = event.target.result;
+        if (!db.objectStoreNames.contains(STORE_ENTRIES)) {
+          db.createObjectStore(STORE_ENTRIES, { keyPath: 'date' });
+        }
+        if (!db.objectStoreNames.contains(STORE_SETTINGS)) {
+          db.createObjectStore(STORE_SETTINGS, { keyPath: 'key' });
+        }
+      };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+    return dbPromise;
+  }
+
+  function txPromise(storeName, mode, operation) {
+    return openDb().then((db) => {
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(storeName, mode);
+        const store = tx.objectStore(storeName);
+        let result;
+        try {
+          result = operation(store);
+        } catch (err) {
+          reject(err);
+          return;
+        }
+        if (result && typeof result.onsuccess === 'object') {
+          result.onsuccess = () => resolve(result.result);
+          result.onerror = () => reject(result.error);
+        } else {
+          tx.oncomplete = () => resolve(result);
+          tx.onerror = () => reject(tx.error);
+        }
+      });
+    });
+  }
+
+  function createBlankEntry(dateStr) {
+    return {
+      date: dateStr,
+      transgressions: {},
+      note: '',
+      exercises: {},
+      sleepHours: null,
+      weightLbs: null,
+      updatedAt: null,
+      syncedAt: null
+    };
+  }
+
+  function csvEscape(val) {
+    const str = val === null || val === undefined ? '' : String(val);
+    if (/[",\n\r]/.test(str)) {
+      return '"' + str.replace(/"/g, '""') + '"';
+    }
+    return str;
+  }
+
+  function computeBmi(weightLbs, settings) {
+    const w = Number(weightLbs);
+    const ft = Number(settings?.heightFeet ?? 5);
+    const inches = Number(settings?.heightInches ?? 10);
+    const totalInches = ft * 12 + inches;
+    if (!Number.isFinite(w) || w <= 0 || !Number.isFinite(totalInches) || totalInches <= 0) {
+      return null;
+    }
+    const raw = (w / (totalInches * totalInches)) * 703;
+    const value = Math.round(raw * 10) / 10;
+    let classification;
+    if (value < 18.5) {
+      classification = 'Underweight';
+    } else if (value < 25) {
+      classification = 'Healthy Weight';
+    } else if (value < 30) {
+      classification = 'Overweight';
+    } else if (value < 35) {
+      classification = 'Obesity (Class 1)';
+    } else if (value < 40) {
+      classification = 'Obesity (Class 2)';
+    } else {
+      classification = 'Obesity (Class 3 / Severe Obesity)';
+    }
+    return {
+      raw,
+      value,
+      classification,
+      label: `BMI ${value.toFixed(1)} (${classification})`
+    };
+  }
+
+  window.TrackerDB = {
+    DEFAULT_TRANSGRESSIONS,
+    DEFAULT_EXERCISES,
+    DEFAULT_SETTINGS,
+    createBlankEntry,
+    computeBmi,
+
+    async getEntry(dateStr) {
+      const record = await txPromise(STORE_ENTRIES, 'readonly', (s) => s.get(dateStr));
+      return record ? { ...createBlankEntry(dateStr), ...record } : createBlankEntry(dateStr);
+    },
+
+    async getAllEntries() {
+      const records = await txPromise(STORE_ENTRIES, 'readonly', (s) => s.getAll());
+      return (records || []).sort((a, b) => a.date.localeCompare(b.date));
+    },
+
+    async saveEntry(entry) {
+      const payload = {
+        ...createBlankEntry(entry.date),
+        ...entry,
+        updatedAt: new Date().toISOString()
+      };
+      await txPromise(STORE_ENTRIES, 'readwrite', (s) => s.put(payload));
+      return payload;
+    },
+
+    async markEntrySynced(dateStr, syncedAtIso) {
+      const existing = await txPromise(STORE_ENTRIES, 'readonly', (s) => s.get(dateStr));
+      if (!existing) return;
+      existing.syncedAt = syncedAtIso || new Date().toISOString();
+      await txPromise(STORE_ENTRIES, 'readwrite', (s) => s.put(existing));
+    },
+
+    async getSettings() {
+      const rows = await txPromise(STORE_SETTINGS, 'readonly', (s) => s.getAll());
+      const merged = JSON.parse(JSON.stringify(DEFAULT_SETTINGS));
+      for (const row of rows || []) {
+        if (row && row.key in merged) {
+          merged[row.key] = row.value;
+        }
+      }
+      return merged;
+    },
+
+    async setSetting(key, value) {
+      await txPromise(STORE_SETTINGS, 'readwrite', (s) => s.put({ key, value }));
+      return value;
+    },
+
+    async clearAllData() {
+      const db = await openDb();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction([STORE_ENTRIES, STORE_SETTINGS], 'readwrite');
+        tx.objectStore(STORE_ENTRIES).clear();
+        tx.objectStore(STORE_SETTINGS).clear();
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    },
+
+    async exportJson() {
+      const [settings, entries] = await Promise.all([this.getSettings(), this.getAllEntries()]);
+      return JSON.stringify(
+        {
+          app: 'DailyBehaviorTracker',
+          version: 1,
+          exportedAt: new Date().toISOString(),
+          settings,
+          entries
+        },
+        null,
+        2
+      );
+    },
+
+    async importJson(rawText) {
+      const parsed = JSON.parse(rawText);
+      if (!parsed || !Array.isArray(parsed.entries)) {
+        throw new Error('Invalid backup file format.');
+      }
+      const db = await openDb();
+      await new Promise((resolve, reject) => {
+        const tx = db.transaction([STORE_ENTRIES, STORE_SETTINGS], 'readwrite');
+        const entryStore = tx.objectStore(STORE_ENTRIES);
+        const settingStore = tx.objectStore(STORE_SETTINGS);
+        for (const entry of parsed.entries) {
+          if (entry && /^\d{4}-\d{2}-\d{2}$/.test(entry.date)) {
+            entryStore.put({ ...createBlankEntry(entry.date), ...entry });
+          }
+        }
+        if (parsed.settings && typeof parsed.settings === 'object') {
+          for (const key of Object.keys(DEFAULT_SETTINGS)) {
+            if (key in parsed.settings) {
+              settingStore.put({ key, value: parsed.settings[key] });
+            }
+          }
+        }
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+      return parsed.entries.length;
+    },
+
+    async exportCsv() {
+      const [settings, entries] = await Promise.all([this.getSettings(), this.getAllEntries()]);
+      const transgCols = settings.transgressions.map((t) => t);
+      const exCols = settings.exercises.map((e) => e);
+
+      const headers = [
+        'date',
+        'total_transgressions',
+        ...transgCols.map((t) => `transg_${t.name}`),
+        'note',
+        ...exCols.flatMap((e) => [`ex_${e.name}_done`, `ex_${e.name}_min`]),
+        'sleep_hours',
+        'weight_lbs',
+        'bmi',
+        'bmi_classification',
+        'updated_at'
+      ];
+
+      const lines = [headers.map(csvEscape).join(',')];
+      for (const entry of entries) {
+        const total = Object.values(entry.transgressions || {}).reduce((s, n) => s + (Number(n) || 0), 0);
+        const bmiInfo = computeBmi(entry.weightLbs, settings);
+        const row = [
+          entry.date,
+          total,
+          ...transgCols.map((t) => Number(entry.transgressions?.[t.id] || 0)),
+          entry.note || '',
+          ...exCols.flatMap((e) => {
+            const ex = entry.exercises?.[e.id] || {};
+            return [ex.done ? 1 : 0, ex.done && ex.minutes ? ex.minutes : ''];
+          }),
+          entry.sleepHours ?? '',
+          entry.weightLbs ?? '',
+          bmiInfo ? bmiInfo.value : '',
+          bmiInfo ? bmiInfo.classification : '',
+          entry.updatedAt || ''
+        ];
+        lines.push(row.map(csvEscape).join(','));
+      }
+      return lines.join('\n');
+    }
+  };
+})();

@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light" data-accent="sage">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Daily Tracker — Health &amp; Behavior Log</title>
+  <meta name="description" content="Simple daily health and behavior tracker for food transgressions, Zone 2/5 and strength exercise, sleep, weekly weight, and daily New Testament inspiration." />
+  <meta name="theme-color" content="#2e7d5b" id="metaThemeColor" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Daily Tracker" />
+
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lora:ital,wght@0,500;1,400;1,500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top App Header -->
+    <header class="app-header">
+      <div class="header-text">
+        <h1 id="pageTitle" class="page-title">Today</h1>
+        <p id="pageSubtitle" class="page-subtitle">Loading your day…</p>
+      </div>
+      <div class="header-actions">
+        <button type="button" id="installBtn" class="icon-btn install-pill hidden" aria-label="Install app to home screen">
+          <span>Install</span>
+        </button>
+        <button type="button" id="syncHeaderBtn" class="icon-btn hidden" aria-label="Sync with Google Sheets" title="Sync with Google Sheets">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+            <path d="M3 3v5h5" />
+            <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" />
+            <path d="M16 16h5v5" />
+          </svg>
+        </button>
+        <button type="button" id="themeToggleBtn" class="icon-btn" aria-label="Toggle light or dark mode" title="Toggle light or dark mode">
+          <span id="themeIcon" aria-hidden="true">🌙</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Scrollable Viewport -->
+    <main class="app-main" id="appMain">
+      <!-- ==================== TODAY TAB ==================== -->
+      <section id="view-today" class="tab-view" aria-label="Today's log">
+        <!-- Daily New Testament Inspiration Card -->
+        <article class="card verse-card" aria-label="Daily New Testament verse">
+          <div class="verse-header">
+            <span class="verse-label">Daily Word · New Testament</span>
+            <button type="button" id="nextVerseBtn" class="verse-cycle-btn" title="Show another verse" aria-label="Show another New Testament verse">
+              Next
+            </button>
+          </div>
+          <blockquote id="verseText" class="verse-text"></blockquote>
+          <footer class="verse-footer">
+            <cite id="verseRef" class="verse-ref"></cite>
+            <button type="button" id="resetVerseBtn" class="verse-reset-btn hidden" aria-label="Return to today's verse">Today's verse</button>
+          </footer>
+        </article>
+
+        <!-- Date Navigation & Status Strip -->
+        <section class="card date-card" aria-label="Select date">
+          <button type="button" id="prevDayBtn" class="stepper-btn" aria-label="Previous day">‹</button>
+          <div class="date-center">
+            <div class="date-row">
+              <strong id="selectedDateLabel" class="date-label">Today</strong>
+              <button type="button" id="jumpTodayBtn" class="today-chip hidden">Today</button>
+            </div>
+            <div id="cleanStatusBadge" class="status-badge ok">Clean day so far</div>
+          </div>
+          <button type="button" id="nextDayBtn" class="stepper-btn" aria-label="Next day">›</button>
+        </section>
+
+        <!-- Food Transgressions Card -->
+        <section class="card" aria-labelledby="transgHeading">
+          <div class="card-head">
+            <div>
+              <h2 id="transgHeading" class="card-title">Food Transgressions</h2>
+              <p class="card-sub">Tap + each time one happens (no calorie counting)</p>
+            </div>
+            <span id="transgTotalBadge" class="meta-pill">0 total</span>
+          </div>
+          <div id="transgressionList" class="item-list"></div>
+          <div class="note-wrap">
+            <label for="dailyNoteInput" class="sr-only">Optional daily note</label>
+            <input type="text" id="dailyNoteInput" class="text-input" placeholder="Optional note (e.g., late-night chips, birthday dinner)…" maxlength="240" />
+          </div>
+        </section>
+
+        <!-- Exercise Card -->
+        <section class="card" aria-labelledby="exerciseHeading">
+          <div class="card-head">
+            <div>
+              <h2 id="exerciseHeading" class="card-title">Exercise</h2>
+              <p class="card-sub">Toggle what you did + optional minutes</p>
+            </div>
+            <span id="exerciseDoneBadge" class="meta-pill accent">0 done</span>
+          </div>
+          <div id="exerciseList" class="item-list"></div>
+        </section>
+
+        <!-- Sleep Card -->
+        <section class="card" aria-labelledby="sleepHeading">
+          <div class="sleep-row">
+            <div>
+              <h2 id="sleepHeading" class="card-title">Sleep</h2>
+              <p id="sleepGoalHint" class="card-sub">Goal: 7.5 hrs / night</p>
+            </div>
+            <div class="stepper-group">
+              <button type="button" id="sleepMinusBtn" class="stepper-btn" aria-label="Decrease sleep by half an hour">−</button>
+              <input type="number" id="sleepInput" class="sleep-input" min="0" max="16" step="0.25" aria-label="Hours slept" />
+              <span class="sleep-unit">h</span>
+              <button type="button" id="sleepPlusBtn" class="stepper-btn" aria-label="Increase sleep by half an hour">+</button>
+            </div>
+          </div>
+          <div class="progress-track" aria-hidden="true">
+            <div id="sleepProgressFill" class="progress-fill"></div>
+          </div>
+        </section>
+
+        <!-- Weekly Weigh-In Card -->
+        <section class="card" aria-labelledby="weightHeading">
+          <div class="card-head">
+            <div>
+              <h2 id="weightHeading" class="card-title">Weekly Weigh-In</h2>
+              <p id="weightMeta" class="card-sub">No weigh-in logged yet</p>
+            </div>
+            <span id="weightCooldownPill" class="meta-pill">Ready</span>
+          </div>
+          <div class="weight-input-row">
+            <div class="input-with-unit">
+              <label for="weightInput" class="sr-only">Body weight in pounds</label>
+              <input type="number" id="weightInput" class="text-input num-input" min="40" max="700" step="0.1" inputmode="decimal" placeholder="Enter weight" />
+              <span class="input-unit">lb</span>
+            </div>
+            <button type="button" id="logWeightBtn" class="primary-btn">Log</button>
+            <button type="button" id="clearWeightBtn" class="ghost-btn hidden" aria-label="Clear today's weigh-in">Clear</button>
+          </div>
+          <div id="weightBmiRow" class="bmi-row hidden">
+            <span id="weightBmiValue" class="bmi-chip"></span>
+            <span class="bmi-note">Note: BMI doesn't separate muscle from fat.</span>
+          </div>
+          <div id="weightGuardAlert" class="inline-alert warn hidden" role="alert">
+            <p id="weightGuardText"></p>
+            <div class="alert-actions">
+              <button type="button" id="confirmWeightOverrideBtn" class="alert-btn warn">Save anyway</button>
+              <button type="button" id="cancelWeightOverrideBtn" class="alert-btn">Cancel</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Subtle Save & Sync Status Line -->
+        <p id="saveStatusLine" class="save-status">Saved locally on this device</p>
+      </section>
+
+      <!-- ==================== PROGRESS TAB ==================== -->
+      <section id="view-progress" class="tab-view hidden" aria-label="Progress and history">
+        <!-- Range Selector -->
+        <div class="segmented" role="tablist" aria-label="Time range">
+          <button type="button" class="seg-btn active" data-range="week" role="tab" aria-selected="true">Week</button>
+          <button type="button" class="seg-btn" data-range="month" role="tab" aria-selected="false">Month</button>
+          <button type="button" class="seg-btn" data-range="all" role="tab" aria-selected="false">All Time</button>
+        </div>
+
+        <!-- Summary Cards -->
+        <div class="stats-grid">
+          <article class="card stat-card">
+            <span class="stat-label">Clean Days</span>
+            <strong id="statCleanDays" class="stat-value">0 / 0</strong>
+            <span id="statStreak" class="stat-sub ok">0-day streak</span>
+          </article>
+          <article class="card stat-card">
+            <span class="stat-label">Avg Sleep</span>
+            <strong id="statAvgSleep" class="stat-value">—</strong>
+            <span id="statSleepSub" class="stat-sub">Goal: 7.5 h</span>
+          </article>
+          <article class="card stat-card">
+            <span class="stat-label">Exercise</span>
+            <strong id="statWorkouts" class="stat-value">0</strong>
+            <span id="statWorkoutMin" class="stat-sub">0 min logged</span>
+          </article>
+          <article class="card stat-card">
+            <span class="stat-label">Weight Δ</span>
+            <strong id="statWeightDelta" class="stat-value">—</strong>
+            <span id="statWeightRange" class="stat-sub">Log weekly</span>
+          </article>
+        </div>
+
+        <!-- Weekly Exercise Goal Progress -->
+        <section class="card" aria-labelledby="weeklyGoalsHeading">
+          <div class="card-head">
+            <div>
+              <h2 id="weeklyGoalsHeading" class="card-title">This Week's Exercise Goals</h2>
+              <p class="card-sub">Mon – Sun progress across all 5 pillars</p>
+            </div>
+            <span id="weeklyExerciseSummary" class="meta-pill accent">0/0</span>
+          </div>
+          <div id="weeklyGoalBars" class="goal-bars"></div>
+        </section>
+
+        <!-- Weight Trend Chart -->
+        <section class="card" aria-labelledby="weightChartHeading">
+          <div class="card-head">
+            <h2 id="weightChartHeading" class="card-title">Weight Trend (lb)</h2>
+            <span id="weightChartSub" class="card-sub"></span>
+          </div>
+          <div id="weightChartContainer" class="chart-box"></div>
+        </section>
+
+        <!-- Sleep Chart -->
+        <section class="card" aria-labelledby="sleepChartHeading">
+          <div class="card-head">
+            <h2 id="sleepChartHeading" class="card-title">Sleep Hours</h2>
+            <span id="sleepChartSub" class="card-sub"></span>
+          </div>
+          <div id="sleepChartContainer" class="chart-box"></div>
+        </section>
+
+        <!-- Transgressions Chart -->
+        <section class="card" aria-labelledby="transgChartHeading">
+          <div class="card-head">
+            <h2 id="transgChartHeading" class="card-title">Transgressions Logged</h2>
+            <span id="transgChartSub" class="card-sub"></span>
+          </div>
+          <div id="transgChartContainer" class="chart-box"></div>
+        </section>
+
+        <!-- Calendar Log -->
+        <section class="card" aria-labelledby="calendarHeading">
+          <div class="card-head">
+            <div class="cal-title-row">
+              <button type="button" id="calPrevBtn" class="mini-icon-btn" aria-label="Previous month">‹</button>
+              <h2 id="calendarHeading" class="card-title">December 2026</h2>
+              <button type="button" id="calNextBtn" class="mini-icon-btn" aria-label="Next month">›</button>
+            </div>
+            <span class="card-sub">Tap day to edit</span>
+          </div>
+          <div class="cal-weekdays" aria-hidden="true">
+            <span>S</span><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span>
+          </div>
+          <div id="calendarGrid" class="cal-grid"></div>
+          <div class="cal-legend">
+            <span><i class="dot ok"></i>Clean</span>
+            <span><i class="dot bad"></i>Transgression</span>
+            <span><i class="dot neutral"></i>Not logged</span>
+          </div>
+        </section>
+      </section>
+
+      <!-- ==================== SETTINGS TAB ==================== -->
+      <section id="view-settings" class="tab-view hidden" aria-label="Settings">
+        <!-- Appearance -->
+        <section class="card">
+          <h2 class="card-title">Appearance</h2>
+          <div class="setting-row">
+            <span>Theme</span>
+            <div class="segmented compact">
+              <button type="button" class="seg-btn" id="themeLightBtn">Light</button>
+              <button type="button" class="seg-btn" id="themeDarkBtn">Dark</button>
+            </div>
+          </div>
+          <div class="setting-row">
+            <span>Accent Color</span>
+            <div class="swatch-group" role="radiogroup" aria-label="Accent color">
+              <button type="button" class="swatch sage" data-accent="sage" aria-label="Fresh Sage"></button>
+              <button type="button" class="swatch sky" data-accent="sky" aria-label="Ocean Sky"></button>
+              <button type="button" class="swatch coral" data-accent="coral" aria-label="Warm Coral"></button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Transgression List -->
+        <section class="card">
+          <div class="card-head">
+            <div>
+              <h2 class="card-title">Food Transgressions</h2>
+              <p class="card-sub">Add, rename, or remove items to track</p>
+            </div>
+          </div>
+          <div id="settingsTransgList" class="settings-list"></div>
+          <form id="addTransgForm" class="add-item-row">
+            <label for="newTransgInput" class="sr-only">New transgression name</label>
+            <input type="text" id="newTransgInput" class="text-input" placeholder="Add new item…" maxlength="40" />
+            <button type="submit" class="primary-btn">Add</button>
+          </form>
+        </section>
+
+        <!-- Goals -->
+        <section class="card">
+          <h2 class="card-title">Body &amp; Goals</h2>
+          <div class="setting-row">
+            <span>Height (for BMI)</span>
+            <div class="height-inputs">
+              <label for="heightFeetInput" class="sr-only">Height feet</label>
+              <input type="number" id="heightFeetInput" class="mini-num-input" min="3" max="8" step="1" />
+              <span class="min-unit">ft</span>
+              <label for="heightInchesInput" class="sr-only">Height inches</label>
+              <input type="number" id="heightInchesInput" class="mini-num-input" min="0" max="11" step="1" />
+              <span class="min-unit">in</span>
+            </div>
+          </div>
+          <div class="setting-row">
+            <label for="sleepGoalInput">Daily sleep target (hrs)</label>
+            <input type="number" id="sleepGoalInput" class="mini-num-input" min="4" max="12" step="0.5" />
+          </div>
+          <p class="card-sub goal-sub">Weekly exercise session targets:</p>
+          <div id="exerciseGoalsList" class="settings-list"></div>
+        </section>
+
+        <!-- Google Sheets Database Sync -->
+        <section class="card">
+          <div class="card-head">
+            <div>
+              <h2 class="card-title">Google Sheets Database</h2>
+              <p class="card-sub">Mirror every day as a row in your own Google Sheet</p>
+            </div>
+            <span id="sheetStatusPill" class="meta-pill">Local only</span>
+          </div>
+          <div class="stack-sm">
+            <label for="sheetsUrlInput" class="field-label">Apps Script Web App URL</label>
+            <input type="url" id="sheetsUrlInput" class="text-input" placeholder="https://script.google.com/macros/s/…/exec" />
+            <div class="btn-row">
+              <button type="button" id="saveSheetsUrlBtn" class="primary-btn">Save URL</button>
+              <button type="button" id="testSheetsBtn" class="secondary-btn">Test</button>
+              <button type="button" id="syncAllBtn" class="secondary-btn">Sync All</button>
+            </div>
+            <p class="helper-text">
+              Setup instructions and the copy-paste script are in <code>google-apps-script/Code.gs</code> and <code>README.md</code>.
+            </p>
+          </div>
+        </section>
+
+        <!-- Export & Import -->
+        <section class="card">
+          <h2 class="card-title">Backup &amp; Export</h2>
+          <p class="card-sub">All data lives locally in IndexedDB on this phone. Export anytime for backup.</p>
+          <div class="btn-row mt-sm">
+            <button type="button" id="exportCsvBtn" class="secondary-btn">Export CSV</button>
+            <button type="button" id="exportJsonBtn" class="secondary-btn">Export JSON</button>
+            <label for="importJsonInput" class="secondary-btn file-btn">Import JSON</label>
+            <input type="file" id="importJsonInput" accept="application/json,.json" class="sr-only" />
+          </div>
+          <div class="danger-zone">
+            <button type="button" id="clearAllDataBtn" class="ghost-danger-btn">Reset all local data</button>
+          </div>
+        </section>
+      </section>
+    </main>
+
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav" aria-label="Main navigation">
+      <button type="button" class="nav-btn active" data-tab="today" aria-current="page">
+        <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M9 11l3 3L22 4" />
+          <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
+        </svg>
+        <span>Today</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="progress">
+        <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 3v18h18" />
+          <path d="M18 17V9" />
+          <path d="M13 17V5" />
+          <path d="M8 17v-3" />
+        </svg>
+        <span>Progress</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="settings">
+        <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="3" />
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 0 1 0 4h-.09c-.658.003-1.25.396-1.51 1z" />
+        </svg>
+        <span>Settings</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Toast feedback -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="./js/verses.js"></script>
+  <script src="./js/db.js"></script>
+  <script src="./js/sync.js"></script>
+  <script src="./js/charts.js"></script>
+  <script src="./js/app.js"></script>
+</body>
+</html>
