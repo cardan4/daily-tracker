@@ -1,58 +1,74 @@
-# Daily Behavior & Health Tracker (PWA)
-
-A simple, installable Progressive Web App designed for the **Samsung Galaxy A25 5G** (and any modern mobile/desktop browser).
-
-## What It Tracks
-- **Daily New Testament Inspiration**: Displays a rotating New Testament verse each day (45 curated verses, with a **Next** button if you want to read another).
-- **Food Transgressions** *(no calorie counting)*:
-  - Default items: **Junk Food**, **Soda/Alcohol**, **Oversized Portions**
-  - `+ / -` count per day, optional daily note, and customizable list in **Settings**
-- **Exercise (5 pillars)**: **Zone 2**, **Zone 5**, **Strength**, **Flexibility**, **Balance** — quick Yes/No toggle + optional minutes
-- **Sleep**: Hours slept with `±0.5h` stepper, direct input, and goal progress bar
-- **Weekly Weigh-In (`lbs`)**: Shows *"last weighed X days ago"* with a gentle **7-day guard/warning** before allowing another weigh-in
-- **Progress Tab**: Week / Month / All Time summaries, clean-day streak, weekly exercise goals, SVG trend charts (weight, sleep, transgressions), and an interactive calendar to edit past days
-- **Theme**: Light, bright & airy default with Dark mode toggle + 3 accent colors (**Fresh Sage**, **Ocean Sky**, **Warm Coral**)
-
-## Database & Storage
-- **Built-in Local Database (IndexedDB)**: Every day's record is stored immediately on your phone — instant, private, zero login, and works completely offline.
-- **Optional Google Sheets Sync**: Mirror every day as a row in your own Google Sheet (instructions below).
-- **Backup & Export**: One-tap **CSV** and **JSON** export + **JSON** restore in **Settings**.
-
+Daily Tracker — Health & Behavior Log
+A lightweight, offline-first Progressive Web App (PWA) hosted on GitHub Pages for tracking daily health habits, food balance, blood pressure, exercise, sleep, and weekly weight—with optional automatic next-day syncing to your own Google Sheet.
+Features
+Daily Word & Character Rank Ladder (1–52)
+Displays a daily New Testament verse with the option to cycle through verses.
+Below the daily verse, your current character rank (`#52` Jabba the Hutt → `#1` Hercules) is shown with an offline SVG rank emblem.
+Going 7 consecutive days with a non-negative Food Balance promotes you to the next character (resetting the 7-day counter). Going negative drops you back one rank (floor at `#52`).
+Food Penalties & Food Balance
+Starts at `0`. Each logged Food Penalty subtracts 1 point.
+Clean Streak Bonus: Every N consecutive days with a non-negative balance (default 3 days, adjustable in Settings) awards +1 point.
+Rolling 7-Day Exercise Bonus: Logging N workouts in any rolling 7-day window (default 5 workouts, adjustable in Settings) awards +1 point.
+Positive balance points bank as a cushion against future penalties.
+Blood Pressure Logging
+Defaults to 120 / 80 mmHg with `+` / `−` buttons in 1 mmHg increments.
+Automatically calculates Pulse Pressure (`Systolic − Diastolic`).
+Supports multiple timestamped readings per day, saved locally and batch-synced to a dedicated `BloodPressure` tab in Google Sheets the next day.
+Exercise, Sleep & Weekly Weigh-In
+Track 5 exercise pillars (Zone 2, Zone 5, Strength, Flexibility, Balance) with optional minutes and weekly session targets.
+Track nightly sleep hours against your target.
+Weekly weigh-in with a 7-day cooldown guard and automatic BMI calculation & classification.
+Progress & History
+View Week, Month, or All-Time summaries, weekly exercise goal bars, trend charts, and an interactive calendar to jump to any past day.
+Local-First Storage & Next-Day Google Sheets Sync
+All data is stored privately on your device in IndexedDB (`daily_behavior_tracker_v1`).
+During the day, entries are saved locally only—keeping your Google Sheet clean with one finalized row per day.
+When you open the app the next day, finalized past days automatically sync to the `DailyLog` tab and Blood Pressure readings batch-sync to the `BloodPressure` tab.
+A manual Sync All Now button is safely tucked inside Settings.
 ---
-
-## How to Host & Install on Your Samsung A25 5G
-
-Android Chrome requires **HTTPS** to install a PWA to your home screen. Easiest free hosts:
-- **Netlify Drop**: Drag and drop the `daily-behavior-tracker` folder onto https://app.netlify.com/drop
-- **Cloudflare Pages** or **GitHub Pages**: Push this folder to a repo and enable Pages.
-
-Once you have the HTTPS URL:
-1. Open the URL in **Chrome** on your **Samsung A25 5G**.
-2. Tap the **Install** pill in the top header (or Chrome menu `⋮` → **Add to Home screen** / **Install app**).
-3. Launch it from your home screen — it opens full-screen and works offline.
-
----
-
-## Optional: Connect Google Sheets as Your Backing Database (3 Minutes)
-
-1. Create a new Google Sheet in your Google Drive.
-2. Open **Extensions → Apps Script**.
-3. Paste the contents of [`google-apps-script/Code.gs`](./google-apps-script/Code.gs) and click **Save**.
-4. Click **Deploy → New deployment**:
-   - Type: **Web app**
-   - Execute as: **Me**
-   - Who has access: **Anyone** *(so the phone app can send rows without OAuth popups)*
-5. Copy the generated **Web app URL** (ends with `/exec`).
-6. In the app, go to **Settings → Google Sheets Database**, paste the URL, and tap **Save URL → Test → Sync All**.
-
-Every time you log or edit a day, it automatically updates that date's row in the `DailyLog` sheet.
-
----
-
-## Local Development Preview
-
-```bash
-python3 -m http.server 8080 --directory /home/antigravity/daily-behavior-tracker
+Project Structure
+```text
+daily-tracker-main/
+├── .nojekyll
+├── index.html               # App layout and views (Today, Progress, Settings)
+├── manifest.webmanifest     # PWA home-screen install metadata
+├── README.md                # This documentation
+├── styles.css               # Light/dark theme, 3 accents, mobile-first styles
+├── sw.js                    # Service worker for offline caching (daily-tracker-v3)
+├── google-apps-script/
+│   └── Code.gs              # Google Sheets Web App backend (DailyLog & BloodPressure)
+├── icons/                   # App icons (SVG & PNG)
+└── js/
+    ├── app.js               # Main controller, 52-character ladder, balance & BP logic
+    ├── charts.js            # Progress SVG charts
+    ├── db.js                # IndexedDB wrapper (entries, bp_readings, settings)
+    ├── sync.js              # Google Sheets API client
+    └── verses.js            # Daily New Testament verses
 ```
-
-Then open `http://localhost:8080` in your browser.
+---
+Google Sheets Setup (Optional Backend)
+Create a Google Sheet (under your Google Workspace or personal Google account).
+Open Extensions → Apps Script.
+Replace the default code with the contents of `google-apps-script/Code.gs` and click Save.
+Click Deploy → New deployment → Web app:
+Execute as: Me
+Who has access: Anyone
+Authorize the script when prompted and copy the generated `/exec` Web App URL.
+In the app, open Settings → Google Sheets Database, paste your `/exec` URL, click Save URL, and tap Test.
+The script automatically creates and manages two tabs on first sync: `DailyLog` and `BloodPressure`.
+---
+Updating the App
+Updating App Files on GitHub Pages
+Replace the updated file(s) in your GitHub repository and Commit changes.
+Wait ~1–2 minutes for GitHub Pages to rebuild.
+Close and reopen the app on your Android phone twice—bumping `CACHE_NAME` in `sw.js` ensures your phone downloads the latest version.
+Updating Google Apps Script (`Code.gs`)
+Open your Google Sheet → Extensions → Apps Script.
+Replace the code with the new `Code.gs` and click Save.
+Click Deploy → Manage deployments → Edit (pencil icon).
+Set Version to New version and click Deploy.
+Your `/exec` URL stays the same, so you do not need to re-enter it in the app.
+---
+Backup & Data Privacy
+Your health logs never pass through GitHub; GitHub only hosts the static app files.
+Use Settings → Backup & Export anytime to download a CSV or JSON backup, or import a JSON backup onto a new device.
