@@ -1,4 +1,4 @@
-const CACHE_NAME = 'daily-tracker-v2';
+const CACHE_NAME = 'daily-tracker-v3';
 const APP_SHELL = [
   './',
   './index.html',
@@ -39,7 +39,6 @@ self.addEventListener('fetch', (event) => {
   if (request.method !== 'GET') return;
 
   const url = new URL(request.url);
-  // Don't cache external sync endpoints or non-http requests
   if (url.origin !== self.location.origin) {
     event.respondWith(
       fetch(request).catch(() => caches.match(request))
