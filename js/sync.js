@@ -1,6 +1,6 @@
 /**
  * Optional Google Sheets sync client via Google Apps Script Web App URL.
- * Sends flat daily row payloads so every day is stored as a row in Google Sheets.
+ * Sends flat daily row payloads to DailyLog and Blood Pressure readings to BloodPressure.
  */
 (function () {
   function flattenEntry(entry, settings) {
@@ -29,6 +29,7 @@
       date: entry.date,
       cleanDay: totalTransgressions === 0 ? 'Yes' : 'No',
       totalTransgressions,
+      foodBalance: entry.foodBalance ?? '',
       transgressions: transgDetails,
       note: entry.note || '',
       exercises: exerciseDetails,
@@ -54,8 +55,6 @@
       const data = await res.json().catch(() => ({ ok: true }));
       return { ok: true, opaque: false, data };
     } catch (err) {
-      // Apps Script redirects can occasionally trigger CORS failures in strict contexts.
-      // Fall back to no-cors only if clearly a network/CORS fetch error while online.
       if (navigator.onLine && err instanceof TypeError) {
         await fetch(url, {
           method: 'POST',
@@ -94,12 +93,22 @@
       return postPayload(trimmed, payload);
     },
 
-    async pushAll(url, entries, settings) {
+    async pushBpReadings(url, readings) {
+      const trimmed = (url || '').trim();
+      if (!trimmed || !readings || readings.length === 0) return { skipped: true };
+      return postPayload(trimmed, {
+        action: 'upsertBp',
+        readings
+      });
+    },
+
+    async pushAll(url, entries, settings, bpReadings = []) {
       const trimmed = (url || '').trim();
       if (!trimmed) throw new Error('Connect a Google Sheets URL in Settings first.');
       const payload = {
         action: 'bulkUpsert',
-        rows: entries.map((e) => flattenEntry(e, settings))
+        rows: entries.map((e) => flattenEntry(e, settings)),
+        bpReadings
       };
       return postPayload(trimmed, payload);
     }
