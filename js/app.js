@@ -7,6 +7,61 @@
     dark: { sage: '#0f1412', sky: '#0f1318', coral: '#151211' }
   };
 
+  const CHARACTERS = [
+    { rank: 1, name: 'Hercules', desc: '52 weeks conquered; twelve labors complete and legendary status achieved.' },
+    { rank: 2, name: 'Apollo', desc: 'The classical ideal of health, vitality, and athletic form.' },
+    { rank: 3, name: 'Atlas', desc: 'Carrying the weight of the world on broad, conditioned shoulders.' },
+    { rank: 4, name: 'Achilles', desc: 'Peak warrior conditioning and unmatched agility.' },
+    { rank: 5, name: 'Charles Atlas', desc: 'Going from heavy slug to king of the beach.' },
+    { rank: 6, name: 'Steve Reeves (Hercules)', desc: 'The classic silver-screen standard of male symmetry and strength.' },
+    { rank: 7, name: 'Superman (George Reeves / Christopher Reeve)', desc: 'Faster than a speeding bullet, stronger than a locomotive.' },
+    { rank: 8, name: 'Joe DiMaggio', desc: 'Effortless grace, poise, and Hall of Fame consistency.' },
+    { rank: 9, name: 'Bruce Lee', desc: 'Pure speed, zero wasted motion, and razor-sharp focus.' },
+    { rank: 10, name: 'Jack LaLanne', desc: 'The godfather of fitness; proving age is just a number.' },
+    { rank: 11, name: 'Arnold Schwarzenegger (Pumping Iron Era)', desc: 'Golden-era bodybuilding discipline.' },
+    { rank: 12, name: 'Jim Brown', desc: 'Unstoppable power, speed, and dominance.' },
+    { rank: 13, name: 'Muhammad Ali', desc: 'Floating like a butterfly, stinging like a bee; light on your feet.' },
+    { rank: 14, name: 'Flash Gordon', desc: 'Classic sci-fi hero energy and peak conditioning.' },
+    { rank: 15, name: 'Tarzan (Johnny Weissmuller)', desc: 'Olympic swimmer physique; agile and strong.' },
+    { rank: 16, name: 'Rocky Marciano', desc: 'Undefeated work ethic; 49-0 against temptation.' },
+    { rank: 17, name: 'Popeye the Sailor', desc: 'Eating your spinach and watching the forearms pop.' },
+    { rank: 18, name: 'Charles Bronson', desc: 'Quiet, stoic, and relentlessly consistent.' },
+    { rank: 19, name: 'Lee Marvin', desc: 'Tough as nails and zero tolerance for excuses.' },
+    { rank: 20, name: 'Theodore Roosevelt', desc: 'Living the "strenuous life" with boundless energy.' },
+    { rank: 21, name: 'Burt Lancaster', desc: 'Former circus acrobat; moving with strength and grace.' },
+    { rank: 22, name: 'Kirk Douglas (Spartacus)', desc: 'Forging serious strength and endurance.' },
+    { rank: 23, name: 'Charlton Heston', desc: 'Commanding presence and rock-solid discipline.' },
+    { rank: 24, name: 'Steve McQueen', desc: '"The King of Cool"—lean, fast, and effortlessly athletic.' },
+    { rank: 25, name: 'Paul Newman', desc: 'Classic cool, bright eyes, and timeless fitness.' },
+    { rank: 26, name: 'Clint Eastwood (Dirty Harry Era)', desc: "Lean, mean, and making the scale's day." },
+    { rank: 27, name: 'George Foreman', desc: 'Halfway there; knocking out fat and grilling lean meats.' },
+    { rank: 28, name: 'Sean Connery (007 Era)', desc: 'Looking sharp and tailored in every outfit.' },
+    { rank: 29, name: 'James Garner (Jim Rockford)', desc: 'Smart, resourceful, and staying out of trouble at the dinner table.' },
+    { rank: 30, name: 'Frank Sinatra', desc: 'Doing the diet "My Way" and seeing real results.' },
+    { rank: 31, name: 'Johnny Carson', desc: 'Smooth, sharp, and hitting every weekly mark effortlessly.' },
+    { rank: 32, name: 'Humphrey Bogart', desc: 'Cool, collected, and disciplined under pressure.' },
+    { rank: 33, name: 'John Wayne', desc: 'True grit; walking tall and sticking to your code.' },
+    { rank: 34, name: 'Barney Rubble (The Flintstones)', desc: 'Leaner, sharper, and keeping up with the pace.' },
+    { rank: 35, name: 'Archie Bunker (All in the Family)', desc: 'Leaving the bad habits behind in the armchair.' },
+    { rank: 36, name: 'Raymond Burr (Perry Mason)', desc: 'Making an airtight case for healthy eating.' },
+    { rank: 37, name: 'Yogi Bear', desc: 'Staying disciplined and leaving the pic-a-nic baskets alone.' },
+    { rank: 38, name: 'John Candy', desc: 'Big heart, unstoppable enthusiasm, and shedding the extra weight.' },
+    { rank: 39, name: 'Bluto (Popeye)', desc: 'Big, burly, and starting to turn the bulk into muscle.' },
+    { rank: 40, name: 'Winston Churchill', desc: '"Never, never, never give up"—13 weeks of pure grit.' },
+    { rank: 41, name: 'Dom DeLuise', desc: 'Bringing great humor while trimming down the portions.' },
+    { rank: 42, name: 'Babe Ruth', desc: 'Still swinging for the fences, just laying off the ballpark hot dogs.' },
+    { rank: 43, name: 'Fred Flintstone (The Flintstones)', desc: 'Yabba-dabba-doing the daily meal prep.' },
+    { rank: 44, name: 'Lou Costello (Abbott & Costello)', desc: 'Picking up the pace and dropping the excess baggage.' },
+    { rank: 45, name: 'Orson Welles', desc: 'Two months in; cutting back on the champagne and rich dinners.' },
+    { rank: 46, name: 'Alfred Hitchcock', desc: 'Mastering the suspense of the weekly weigh-in.' },
+    { rank: 47, name: 'Wimpy (Popeye)', desc: "Trading Tuesday's hamburgers for lean protein today." },
+    { rank: 48, name: 'Jackie Gleason (Ralph Kramden) (The Honeymooners)', desc: 'No more empty promises; actually sticking to the plan.' },
+    { rank: 49, name: 'Oliver Hardy (Laurel & Hardy)', desc: 'Getting out of another fine mess with the scale.' },
+    { rank: 50, name: "Sgt. Schultz (Hogan's Heroes)", desc: '"I know nothing!"—except how to track calories now.' },
+    { rank: 51, name: 'Chief Wiggum (The Simpsons)', desc: 'Slowly putting down the donuts.' },
+    { rank: 52, name: 'Jabba the Hutt (Star Wars)', desc: 'Ground zero; logging week one on the board.' }
+  ];
+
   const state = {
     activeTab: 'today',
     range: 'week',
@@ -16,14 +71,15 @@
     settings: null,
     entry: null,
     allEntries: [],
+    bpReadings: [],
+    bpSys: 120,
+    bpDia: 80,
     pendingWeightValue: null,
     deferredInstallPrompt: null,
     noteSaveTimer: null,
-    syncTimer: null,
     toastTimer: null
   };
 
-  // ---------- Date helpers ----------
   function toDateKey(date) {
     const y = date.getFullYear();
     const m = String(date.getMonth() + 1).padStart(2, '0');
@@ -60,7 +116,7 @@
 
   function getMondayKey(dateKey) {
     const d = parseDateKey(dateKey);
-    const day = d.getDay(); // 0=Sun, 1=Mon
+    const day = d.getDay();
     const diff = day === 0 ? -6 : 1 - day;
     d.setDate(d.getDate() + diff);
     return toDateKey(d);
@@ -84,7 +140,6 @@
     state.toastTimer = setTimeout(() => el.classList.add('hidden'), duration);
   }
 
-  // ---------- Entry metrics ----------
   function getTotalTransgressions(entry) {
     return Object.values(entry.transgressions || {}).reduce((sum, n) => sum + (Number(n) || 0), 0);
   }
@@ -100,13 +155,24 @@
     return false;
   }
 
+  function getRollingExerciseCount(anchorKey) {
+    const start = addDays(anchorKey, -6);
+    let count = 0;
+    for (const entry of state.allEntries) {
+      if (entry.date < start || entry.date > anchorKey) continue;
+      for (const ex of state.settings.exercises) {
+        if (entry.exercises?.[ex.id]?.done) count++;
+      }
+    }
+    return count;
+  }
+
   function computeCleanStreak() {
     const map = new Map(state.allEntries.map((e) => [e.date, e]));
     const today = toDateKey(new Date());
     let streak = 0;
     let cursor = today;
 
-    // If today isn't logged yet, count streak ending yesterday
     const todayEntry = map.get(today);
     if (!todayEntry || !hasAnyData(todayEntry)) {
       cursor = addDays(today, -1);
@@ -160,7 +226,145 @@
     return nearby[0] || null;
   }
 
-  // ---------- Theme ----------
+  function getCharacterByRank(rank) {
+    const r = Math.max(1, Math.min(52, Number(rank) || 52));
+    return CHARACTERS.find((c) => c.rank === r) || CHARACTERS[CHARACTERS.length - 1];
+  }
+
+  function getTierColors(rank) {
+    if (rank <= 10) return { bg: '#fdf3d7', fg: '#9a6b00', ring: '#e0b43f' };
+    if (rank <= 25) return { bg: '#edf1f5', fg: '#44546a', ring: '#9aa8b8' };
+    if (rank <= 40) return { bg: '#f6ebe2', fg: '#8c5328', ring: '#c68958' };
+    return { bg: '#f3e9e9', fg: '#7c4444', ring: '#bd8a8a' };
+  }
+
+  function renderCharacterCard() {
+    const rank = Math.max(1, Math.min(52, Number(state.settings.characterRank) || 52));
+    const char = getCharacterByRank(rank);
+    const colors = getTierColors(rank);
+    const badge = document.getElementById('characterBadge');
+    badge.innerHTML = `
+      <svg viewBox="0 0 56 56" width="54" height="54">
+        <rect x="2" y="2" width="52" height="52" rx="14" fill="${colors.bg}" stroke="${colors.ring}" stroke-width="2.5"/>
+        <text x="28" y="25" text-anchor="middle" font-size="11" font-weight="700" fill="${colors.fg}" font-family="Inter, sans-serif">RANK</text>
+        <text x="28" y="42" text-anchor="middle" font-size="18" font-weight="800" fill="${colors.fg}" font-family="Inter, sans-serif">#${rank}</text>
+      </svg>
+    `;
+    document.getElementById('characterName').textContent = char.name;
+    document.getElementById('characterRankPill').textContent = `#${rank} / 52`;
+    document.getElementById('characterDesc').textContent = char.desc;
+    const rankStreak = Number(state.settings.rankStreak) || 0;
+    document.getElementById('characterStreakLine').textContent = rank === 1
+      ? 'Top rank achieved!'
+      : `${rankStreak}/7 non-negative days to rank up`;
+  }
+
+  async function evaluatePreviousDays() {
+    const today = toDateKey(new Date());
+    const startDate = state.settings.foodBalanceStartDate || today;
+    let lastEval = state.settings.lastEvaluatedDate;
+    if (!lastEval) {
+      lastEval = addDays(startDate, -1);
+      state.settings.lastEvaluatedDate = lastEval;
+      await TrackerDB.setSetting('lastEvaluatedDate', lastEval);
+    }
+
+    const yesterday = addDays(today, -1);
+    let cursor = addDays(lastEval, 1);
+    let changed = false;
+
+    while (cursor <= yesterday) {
+      if (cursor >= startDate) {
+        let balance = Number(state.settings.foodBalance) || 0;
+        let nonNegStreak = Number(state.settings.nonNegStreak) || 0;
+        let rankStreak = Number(state.settings.rankStreak) || 0;
+        let rank = Math.max(1, Math.min(52, Number(state.settings.characterRank) || 52));
+        const streakGoal = Math.max(1, Number(state.settings.cleanStreakGoal) || 3);
+        const exGoal = Math.max(1, Number(state.settings.exerciseBonusGoal) || 5);
+
+        if (balance >= 0) {
+          nonNegStreak += 1;
+          rankStreak += 1;
+          if (nonNegStreak >= streakGoal) {
+            balance += 1;
+            nonNegStreak = 0;
+          }
+          if (rankStreak >= 7) {
+            if (rank > 1) rank -= 1;
+            rankStreak = 0;
+          }
+        } else {
+          nonNegStreak = 0;
+          rankStreak = 0;
+          if (rank < 52) rank += 1;
+        }
+
+        const exCount = getRollingExerciseCount(cursor);
+        const lastExBonus = state.settings.lastExerciseBonusDate;
+        if (exCount >= exGoal && (!lastExBonus || daysBetween(lastExBonus, cursor) >= 7)) {
+          balance += 1;
+          state.settings.lastExerciseBonusDate = cursor;
+          await TrackerDB.setSetting('lastExerciseBonusDate', cursor);
+        }
+
+        state.settings.foodBalance = balance;
+        state.settings.nonNegStreak = nonNegStreak;
+        state.settings.rankStreak = rankStreak;
+        state.settings.characterRank = rank;
+
+        const entry = await TrackerDB.getEntry(cursor);
+        entry.foodBalance = balance;
+        await TrackerDB.saveEntry(entry);
+
+        changed = true;
+      }
+
+      lastEval = cursor;
+      state.settings.lastEvaluatedDate = lastEval;
+      cursor = addDays(cursor, 1);
+    }
+
+    if (changed) {
+      await Promise.all([
+        TrackerDB.setSetting('foodBalance', state.settings.foodBalance),
+        TrackerDB.setSetting('nonNegStreak', state.settings.nonNegStreak),
+        TrackerDB.setSetting('rankStreak', state.settings.rankStreak),
+        TrackerDB.setSetting('characterRank', state.settings.characterRank),
+        TrackerDB.setSetting('lastEvaluatedDate', state.settings.lastEvaluatedDate)
+      ]);
+      state.allEntries = await TrackerDB.getAllEntries();
+    }
+  }
+
+  async function autoSyncPastDays() {
+    const url = (state.settings.sheetsWebhookUrl || '').trim();
+    if (!url || !navigator.onLine) return;
+
+    const today = toDateKey(new Date());
+    const unsyncedEntries = state.allEntries.filter((e) => e.date < today && hasAnyData(e) && !e.syncedAt);
+    const unsyncedBp = state.bpReadings.filter((r) => r.date < today && !r.syncedAt);
+
+    if (unsyncedEntries.length === 0 && unsyncedBp.length === 0) return;
+
+    try {
+      await SheetsSync.pushAll(url, unsyncedEntries, state.settings, unsyncedBp);
+      const nowIso = new Date().toISOString();
+      for (const e of unsyncedEntries) {
+        await TrackerDB.markEntrySynced(e.date, nowIso);
+        e.syncedAt = nowIso;
+      }
+      if (unsyncedBp.length > 0) {
+        await TrackerDB.markBpReadingsSynced(unsyncedBp.map((r) => r.id), nowIso);
+        unsyncedBp.forEach((r) => { r.syncedAt = nowIso; });
+      }
+      await TrackerDB.setSetting('lastSyncAt', nowIso);
+      state.settings.lastSyncAt = nowIso;
+      updateSaveStatus(`Synced ${unsyncedEntries.length} past day(s)`);
+    } catch {
+      updateSaveStatus('Saved locally (next-day sync pending)');
+    }
+  }
+
   function applyTheme() {
     const theme = state.settings.theme === 'dark' ? 'dark' : 'light';
     const accent = ['sage', 'sky', 'coral'].includes(state.settings.accent) ? state.settings.accent : 'sage';
@@ -188,76 +392,38 @@
     applyTheme();
   }
 
-  // ---------- Save & optional sync ----------
   async function persistCurrentEntry(options = {}) {
+    state.entry.foodBalance = Number(state.settings.foodBalance) || 0;
     const saved = await TrackerDB.saveEntry(state.entry);
     state.entry = saved;
     const idx = state.allEntries.findIndex((e) => e.date === saved.date);
-    if (idx >= 0) {
-      state.allEntries[idx] = saved;
-    } else {
+    if (idx >= 0) state.allEntries[idx] = saved;
+    else {
       state.allEntries.push(saved);
       state.allEntries.sort((a, b) => a.date.localeCompare(b.date));
     }
-    updateSaveStatus('Saved locally on this device');
+    updateSaveStatus('Saved locally (syncs next day)');
     updateHeader();
-
     if (options.refreshProgress !== false && state.activeTab === 'progress') {
       renderProgress();
-    }
-
-    if (state.settings.sheetsWebhookUrl) {
-      clearTimeout(state.syncTimer);
-      state.syncTimer = setTimeout(() => syncSingleEntry(saved), 900);
-    }
-  }
-
-  async function syncSingleEntry(entry) {
-    const url = (state.settings.sheetsWebhookUrl || '').trim();
-    if (!url || !navigator.onLine) return;
-    const syncBtn = document.getElementById('syncHeaderBtn');
-    syncBtn.classList.add('syncing');
-    try {
-      await SheetsSync.pushEntry(url, entry, state.settings);
-      const nowIso = new Date().toISOString();
-      await TrackerDB.markEntrySynced(entry.date, nowIso);
-      await TrackerDB.setSetting('lastSyncAt', nowIso);
-      state.settings.lastSyncAt = nowIso;
-      if (state.entry.date === entry.date) {
-        state.entry.syncedAt = nowIso;
-      }
-      updateSaveStatus('Synced to Google Sheets');
-    } catch {
-      updateSaveStatus('Saved locally (Sheet sync queued)');
-    } finally {
-      syncBtn.classList.remove('syncing');
     }
   }
 
   function updateSaveStatus(text) {
     const line = document.getElementById('saveStatusLine');
     const url = (state.settings.sheetsWebhookUrl || '').trim();
-    if (text) {
-      line.textContent = text;
-    } else if (url && state.entry?.syncedAt) {
-      line.textContent = 'Synced to Google Sheets';
-    } else if (url) {
-      line.textContent = 'Saved locally · Google Sheets connected';
-    } else {
-      line.textContent = 'Saved locally in IndexedDB';
-    }
+    if (text) line.textContent = text;
+    else if (url) line.textContent = 'Saved locally · Finalized row syncs next day';
+    else line.textContent = 'Saved locally in IndexedDB';
   }
 
-  // ---------- Header & Tabs ----------
   function updateHeader() {
     const titleEl = document.getElementById('pageTitle');
     const subEl = document.getElementById('pageSubtitle');
     const streak = computeCleanStreak();
     if (state.activeTab === 'today') {
       titleEl.textContent = 'Today';
-      subEl.textContent = streak > 0
-        ? `${streak}-day clean streak · Keep going`
-        : 'Log your habits one day at a time';
+      subEl.textContent = streak > 0 ? `${streak}-day clean streak · Keep going` : 'Log your habits one day at a time';
     } else if (state.activeTab === 'progress') {
       titleEl.textContent = 'Progress';
       subEl.textContent = 'Summaries, goals, trends & calendar';
@@ -265,9 +431,6 @@
       titleEl.textContent = 'Settings';
       subEl.textContent = 'Customize items, goals & database';
     }
-
-    const syncBtn = document.getElementById('syncHeaderBtn');
-    syncBtn.classList.toggle('hidden', !(state.settings.sheetsWebhookUrl || '').trim());
   }
 
   function switchTab(tab) {
@@ -288,7 +451,32 @@
     window.scrollTo({ top: 0, behavior: 'instant' });
   }
 
-  // ---------- Today view ----------
+  function renderBpCard() {
+    document.getElementById('bpSysVal').textContent = state.bpSys;
+    document.getElementById('bpDiaVal').textContent = state.bpDia;
+    const pp = state.bpSys - state.bpDia;
+    document.getElementById('bpPulsePressurePill').textContent = `PP: ${pp}`;
+
+    const listEl = document.getElementById('bpReadingsList');
+    const todays = state.bpReadings.filter((r) => r.date === state.selectedDate);
+    if (todays.length === 0) {
+      listEl.innerHTML = '';
+      return;
+    }
+    listEl.innerHTML = todays.slice().reverse().map((r) => {
+      const timeStr = new Date(r.timestamp).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+      return `
+        <div class="bp-log-item">
+          <div>
+            <strong>${r.systolic}/${r.diastolic} mmHg</strong>
+            <span class="bp-log-meta"> · PP ${r.pulsePressure} · ${timeStr}</span>
+          </div>
+          <button type="button" class="mini-del-btn" data-bp-del="${escapeHtml(r.id)}" aria-label="Delete reading">×</button>
+        </div>
+      `;
+    }).join('');
+  }
+
   function renderVerse() {
     const verse = Verses.getForDate(state.selectedDate, state.verseOffset);
     document.getElementById('verseText').textContent = `"${verse.text}"`;
@@ -296,14 +484,33 @@
     document.getElementById('resetVerseBtn').classList.toggle('hidden', state.verseOffset === 0);
   }
 
+  function renderFoodBalance() {
+    const balance = Number(state.settings.foodBalance) || 0;
+    const scoreEl = document.getElementById('foodBalanceValue');
+    scoreEl.textContent = balance > 0 ? `+${balance}` : String(balance);
+    scoreEl.className = 'balance-score';
+    if (balance > 0) scoreEl.classList.add('positive');
+    else if (balance < 0) scoreEl.classList.add('negative');
+
+    const streakGoal = Math.max(1, Number(state.settings.cleanStreakGoal) || 3);
+    const nonNegStreak = Number(state.settings.nonNegStreak) || 0;
+    document.getElementById('streakBonusChip').textContent = `Streak: ${nonNegStreak}/${streakGoal}d`;
+
+    const exGoal = Math.max(1, Number(state.settings.exerciseBonusGoal) || 5);
+    const exCount = getRollingExerciseCount(state.selectedDate);
+    document.getElementById('exerciseBonusChip').textContent = `7d Ex: ${exCount}/${exGoal}`;
+  }
+
   function renderToday() {
     renderVerse();
+    renderCharacterCard();
+    renderFoodBalance();
+
     const today = toDateKey(new Date());
     document.getElementById('selectedDateLabel').textContent = formatDisplayDate(state.selectedDate);
     document.getElementById('jumpTodayBtn').classList.toggle('hidden', state.selectedDate === today);
     document.getElementById('nextDayBtn').disabled = state.selectedDate >= today;
 
-    // Transgressions
     const transgContainer = document.getElementById('transgressionList');
     transgContainer.innerHTML = state.settings.transgressions.map((item) => {
       const count = Number(state.entry.transgressions?.[item.id] || 0);
@@ -329,13 +536,13 @@
       cleanBadge.textContent = state.selectedDate === today ? 'Clean day so far' : 'Clean day';
       cleanBadge.className = 'status-badge ok';
     } else {
-      cleanBadge.textContent = `${total} transgression${total === 1 ? '' : 's'} logged`;
+      cleanBadge.textContent = `${total} penalt${total === 1 ? 'y' : 'ies'} logged`;
       cleanBadge.className = 'status-badge bad';
     }
 
     document.getElementById('dailyNoteInput').value = state.entry.note || '';
+    renderBpCard();
 
-    // Exercises
     const wkCounts = getWeeklyExerciseCounts(state.selectedDate);
     const exContainer = document.getElementById('exerciseList');
     exContainer.innerHTML = state.settings.exercises.map((ex) => {
@@ -361,7 +568,6 @@
     const doneCount = state.settings.exercises.filter((ex) => state.entry.exercises?.[ex.id]?.done).length;
     document.getElementById('exerciseDoneBadge').textContent = `${doneCount} done`;
 
-    // Sleep
     const sleepGoal = Number(state.settings.sleepGoal) || 7.5;
     document.getElementById('sleepGoalHint').textContent = `Goal: ${sleepGoal} hrs / night`;
     const sleepVal = state.entry.sleepHours;
@@ -369,7 +575,6 @@
     const pct = sleepVal ? Math.min(100, (Number(sleepVal) / sleepGoal) * 100) : 0;
     document.getElementById('sleepProgressFill').style.width = `${pct}%`;
 
-    // Weekly Weigh-In
     renderWeighInCard();
     updateSaveStatus();
   }
@@ -409,9 +614,7 @@
     if (currentW !== null && currentW !== undefined) {
       const bmi = TrackerDB.computeBmi(currentW, state.settings);
       const bmiText = bmi ? ` · ${bmi.label}` : '';
-      meta.textContent = prev
-        ? `Logged ${currentW} lb${bmiText}`
-        : `Logged today: ${currentW} lb${bmiText}`;
+      meta.textContent = prev ? `Logged ${currentW} lb${bmiText}` : `Logged today: ${currentW} lb${bmiText}`;
       pill.textContent = 'Logged';
       pill.className = 'meta-pill ok';
       updateBmiDisplay(currentW);
@@ -419,13 +622,10 @@
       const absDays = Math.abs(nearby.diffDays);
       const bmi = TrackerDB.computeBmi(nearby.entry.weightLbs, state.settings);
       const bmiText = bmi ? ` · ${bmi.label}` : '';
-      if (nearby.diffDays > 0) {
-        meta.textContent = `Last weighed ${absDays} day${absDays === 1 ? '' : 's'} ago · ${nearby.entry.weightLbs} lb${bmiText}`;
-        pill.textContent = `${absDays}/7 days`;
-      } else {
-        meta.textContent = `Weigh-in logged ${absDays} day${absDays === 1 ? '' : 's'} later · ${nearby.entry.weightLbs} lb${bmiText}`;
-        pill.textContent = 'Within 7d';
-      }
+      meta.textContent = nearby.diffDays > 0
+        ? `Last weighed ${absDays} day${absDays === 1 ? '' : 's'} ago · ${nearby.entry.weightLbs} lb${bmiText}`
+        : `Weigh-in logged ${absDays} day${absDays === 1 ? '' : 's'} later · ${nearby.entry.weightLbs} lb${bmiText}`;
+      pill.textContent = nearby.diffDays > 0 ? `${absDays}/7 days` : 'Within 7d';
       pill.className = 'meta-pill warn';
       updateBmiDisplay(nearby.entry.weightLbs);
     } else if (prev) {
@@ -469,8 +669,8 @@
         const absDays = Math.abs(nearby.diffDays);
         state.pendingWeightValue = rounded;
         document.getElementById('weightGuardText').textContent = nearby.diffDays > 0
-          ? `You already weighed in ${absDays} day${absDays === 1 ? '' : 's'} ago (${nearby.entry.weightLbs} lb on ${nearby.entry.date}). Weigh-ins are limited to once every 7 days — next regular weigh-in is in ${7 - absDays} day${7 - absDays === 1 ? '' : 's'}.`
-          : `You already have a weigh-in ${absDays} day${absDays === 1 ? '' : 's'} later (${nearby.entry.weightLbs} lb on ${nearby.entry.date}). Weigh-ins are limited to once every 7 days.`;
+          ? `You already weighed in ${absDays} day${absDays === 1 ? '' : 's'} ago (${nearby.entry.weightLbs} lb on ${nearby.entry.date}). Weigh-ins are limited to once every 7 days.`
+          : `You already have a weigh-in ${absDays} day${absDays === 1 ? '' : 's'} later (${nearby.entry.weightLbs} lb on ${nearby.entry.date}).`;
         document.getElementById('weightGuardAlert').classList.remove('hidden');
         return;
       }
@@ -484,7 +684,6 @@
     showToast(`Saved ${rounded} lb`);
   }
 
-  // ---------- Progress view ----------
   function getFilteredEntries() {
     const today = toDateKey(new Date());
     if (state.range === 'week') {
@@ -511,13 +710,8 @@
     document.getElementById('statCleanDays').textContent = `${cleanCount} / ${filtered.length}`;
     document.getElementById('statStreak').textContent = `${streak}-day streak`;
 
-    const sleepVals = filtered
-      .map((e) => e.sleepHours)
-      .filter((v) => v !== null && v !== undefined && v !== '')
-      .map(Number);
-    const avgSleep = sleepVals.length
-      ? sleepVals.reduce((a, b) => a + b, 0) / sleepVals.length
-      : null;
+    const sleepVals = filtered.map((e) => e.sleepHours).filter((v) => v !== null && v !== undefined && v !== '').map(Number);
+    const avgSleep = sleepVals.length ? sleepVals.reduce((a, b) => a + b, 0) / sleepVals.length : null;
     document.getElementById('statAvgSleep').textContent = avgSleep !== null ? `${avgSleep.toFixed(1)} h` : '—';
     document.getElementById('statSleepSub').textContent = `Goal: ${state.settings.sleepGoal} h`;
 
@@ -535,18 +729,13 @@
     document.getElementById('statWorkouts').textContent = String(totalSessions);
     document.getElementById('statWorkoutMin').textContent = `${totalMinutes} min logged`;
 
-    const weightPts = getFilteredEntries()
-      .filter((e) => e.weightLbs !== null && e.weightLbs !== undefined)
-      .map((e) => ({ date: e.date, value: Number(e.weightLbs) }));
+    const weightPts = getFilteredEntries().filter((e) => e.weightLbs !== null && e.weightLbs !== undefined).map((e) => ({ date: e.date, value: Number(e.weightLbs) }));
     if (weightPts.length >= 2) {
       const latest = weightPts[weightPts.length - 1].value;
       const delta = latest - weightPts[0].value;
-      const sign = delta > 0 ? '+' : '';
       const bmi = TrackerDB.computeBmi(latest, state.settings);
-      document.getElementById('statWeightDelta').textContent = `${sign}${delta.toFixed(1)} lb`;
-      document.getElementById('statWeightRange').textContent = bmi
-        ? `${latest} lb · ${bmi.label}`
-        : `${weightPts[0].value} → ${latest}`;
+      document.getElementById('statWeightDelta').textContent = `${delta > 0 ? '+' : ''}${delta.toFixed(1)} lb`;
+      document.getElementById('statWeightRange').textContent = bmi ? `${latest} lb · ${bmi.label}` : `${weightPts[0].value} → ${latest}`;
     } else if (weightPts.length === 1) {
       const latest = weightPts[0].value;
       const bmi = TrackerDB.computeBmi(latest, state.settings);
@@ -557,7 +746,6 @@
       document.getElementById('statWeightRange').textContent = 'Log weekly';
     }
 
-    // Weekly exercise goal bars (current week Mon–Sun)
     const wkCounts = getWeeklyExerciseCounts(toDateKey(new Date()));
     let metTotal = 0;
     let goalTotal = 0;
@@ -582,13 +770,10 @@
     }).join('');
     document.getElementById('weeklyExerciseSummary').textContent = `${metTotal}/${goalTotal}`;
 
-    // Charts
     document.getElementById('weightChartSub').textContent = weightPts.length ? `${weightPts.length} entries` : '';
     TrackerCharts.renderWeightLine(document.getElementById('weightChartContainer'), weightPts);
 
-    const sleepSeries = filtered
-      .filter((e) => e.sleepHours !== null && e.sleepHours !== undefined && e.sleepHours !== '')
-      .map((e) => ({ date: e.date, value: Number(e.sleepHours) }));
+    const sleepSeries = filtered.filter((e) => e.sleepHours !== null && e.sleepHours !== undefined && e.sleepHours !== '').map((e) => ({ date: e.date, value: Number(e.sleepHours) }));
     document.getElementById('sleepChartSub').textContent = sleepSeries.length ? `Avg ${avgSleep.toFixed(1)} h` : '';
     TrackerCharts.renderBars(document.getElementById('sleepChartContainer'), sleepSeries, {
       label: 'Sleep hours chart',
@@ -601,19 +786,15 @@
 
     const transgSeries = filtered.map((e) => {
       const count = getTotalTransgressions(e);
-      return {
-        date: e.date,
-        value: count,
-        color: count > 0 ? 'var(--danger)' : 'var(--ok)'
-      };
+      return { date: e.date, value: count, color: count > 0 ? 'var(--danger)' : 'var(--ok)' };
     });
     const totalTransgSum = transgSeries.reduce((s, d) => s + d.value, 0);
     document.getElementById('transgChartSub').textContent = transgSeries.length ? `${totalTransgSum} total` : '';
     TrackerCharts.renderBars(document.getElementById('transgChartContainer'), transgSeries, {
-      label: 'Daily transgressions chart',
+      label: 'Daily food penalties chart',
       minMax: 3,
       unit: '',
-      emptyText: 'Log a day to see your transgression chart.'
+      emptyText: 'Log a day to see your food penalties chart.'
     });
 
     renderCalendar();
@@ -623,10 +804,7 @@
     const year = state.calendarMonth.getFullYear();
     const month = state.calendarMonth.getMonth();
     const today = toDateKey(new Date());
-    document.getElementById('calendarHeading').textContent = state.calendarMonth.toLocaleDateString('en-US', {
-      month: 'long',
-      year: 'numeric'
-    });
+    document.getElementById('calendarHeading').textContent = state.calendarMonth.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
 
     const firstDay = new Date(year, month, 1).getDay();
     const daysInMonth = new Date(year, month + 1, 0).getDate();
@@ -640,9 +818,8 @@
       const isFuture = key > today;
       let cls = 'cal-day';
       let dot = false;
-      if (isFuture) {
-        cls += ' future';
-      } else if (entry && hasAnyData(entry)) {
+      if (isFuture) cls += ' future';
+      else if (entry && hasAnyData(entry)) {
         cls += getTotalTransgressions(entry) > 0 ? ' slip' : ' clean';
         dot = true;
       }
@@ -657,12 +834,14 @@
     document.getElementById('calendarGrid').innerHTML = cells.join('');
   }
 
-  // ---------- Settings view ----------
   function renderSettings() {
     applyTheme();
     document.getElementById('heightFeetInput').value = state.settings.heightFeet ?? 5;
     document.getElementById('heightInchesInput').value = state.settings.heightInches ?? 10;
     document.getElementById('sleepGoalInput').value = state.settings.sleepGoal;
+    document.getElementById('cleanStreakGoalInput').value = state.settings.cleanStreakGoal ?? 3;
+    document.getElementById('exerciseBonusGoalInput').value = state.settings.exerciseBonusGoal ?? 5;
+    document.getElementById('rankIndexInput').value = state.settings.characterRank ?? 52;
 
     document.getElementById('settingsTransgList').innerHTML = state.settings.transgressions.map((item) => `
       <div class="settings-item-row">
@@ -702,9 +881,7 @@
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
-  // ---------- Event wiring ----------
   function bindEvents() {
-    // Theme toggle in header
     document.getElementById('themeToggleBtn').addEventListener('click', () => {
       updateTheme(state.settings.theme === 'light' ? 'dark' : 'light');
     });
@@ -714,40 +891,18 @@
       btn.addEventListener('click', () => updateAccent(btn.getAttribute('data-accent')));
     });
 
-    // Header manual sync
-    document.getElementById('syncHeaderBtn').addEventListener('click', async () => {
-      const url = (state.settings.sheetsWebhookUrl || '').trim();
-      if (!url) return;
-      const btn = document.getElementById('syncHeaderBtn');
-      btn.classList.add('syncing');
-      try {
-        await SheetsSync.pushAll(url, state.allEntries, state.settings);
-        showToast(`Synced ${state.allEntries.length} day(s) to Google Sheets`);
-        updateSaveStatus('Synced to Google Sheets');
-      } catch (err) {
-        showToast('Sync failed — check your connection or Sheet URL');
-      } finally {
-        btn.classList.remove('syncing');
-      }
-    });
-
-    // PWA install button
     document.getElementById('installBtn').addEventListener('click', async () => {
       if (!state.deferredInstallPrompt) return;
       state.deferredInstallPrompt.prompt();
       const choice = await state.deferredInstallPrompt.userChoice;
-      if (choice.outcome === 'accepted') {
-        document.getElementById('installBtn').classList.add('hidden');
-      }
+      if (choice.outcome === 'accepted') document.getElementById('installBtn').classList.add('hidden');
       state.deferredInstallPrompt = null;
     });
 
-    // Bottom navigation
     document.querySelectorAll('.nav-btn').forEach((btn) => {
       btn.addEventListener('click', () => switchTab(btn.getAttribute('data-tab')));
     });
 
-    // Verse cycling
     document.getElementById('nextVerseBtn').addEventListener('click', () => {
       state.verseOffset += 1;
       renderVerse();
@@ -757,12 +912,10 @@
       renderVerse();
     });
 
-    // Date switcher
     document.getElementById('prevDayBtn').addEventListener('click', () => selectDate(addDays(state.selectedDate, -1)));
     document.getElementById('nextDayBtn').addEventListener('click', () => selectDate(addDays(state.selectedDate, 1)));
     document.getElementById('jumpTodayBtn').addEventListener('click', () => selectDate(toDateKey(new Date())));
 
-    // Transgressions counters
     document.getElementById('transgressionList').addEventListener('click', async (e) => {
       const incBtn = e.target.closest('[data-transg-inc]');
       const decBtn = e.target.closest('[data-transg-dec]');
@@ -770,20 +923,63 @@
       const id = incBtn ? incBtn.getAttribute('data-transg-inc') : decBtn.getAttribute('data-transg-dec');
       const delta = incBtn ? 1 : -1;
       state.entry.transgressions = state.entry.transgressions || {};
-      const next = Math.max(0, Number(state.entry.transgressions[id] || 0) + delta);
+      const oldVal = Number(state.entry.transgressions[id] || 0);
+      const next = Math.max(0, oldVal + delta);
+      const actualDelta = next - oldVal;
       state.entry.transgressions[id] = next;
+
+      if (actualDelta !== 0) {
+        state.settings.foodBalance = (Number(state.settings.foodBalance) || 0) - actualDelta;
+        await TrackerDB.setSetting('foodBalance', state.settings.foodBalance);
+      }
+
       renderToday();
       await persistCurrentEntry();
     });
 
-    // Daily note
     document.getElementById('dailyNoteInput').addEventListener('input', (e) => {
       state.entry.note = e.target.value;
       clearTimeout(state.noteSaveTimer);
       state.noteSaveTimer = setTimeout(() => persistCurrentEntry(), 450);
     });
 
-    // Exercise toggles & minutes
+    document.getElementById('bpSysMinusBtn').addEventListener('click', () => {
+      state.bpSys = Math.max(50, state.bpSys - 1);
+      renderBpCard();
+    });
+    document.getElementById('bpSysPlusBtn').addEventListener('click', () => {
+      state.bpSys = Math.min(260, state.bpSys + 1);
+      renderBpCard();
+    });
+    document.getElementById('bpDiaMinusBtn').addEventListener('click', () => {
+      state.bpDia = Math.max(30, state.bpDia - 1);
+      renderBpCard();
+    });
+    document.getElementById('bpDiaPlusBtn').addEventListener('click', () => {
+      state.bpDia = Math.min(180, state.bpDia + 1);
+      renderBpCard();
+    });
+    document.getElementById('bpEnterBtn').addEventListener('click', async () => {
+      const saved = await TrackerDB.saveBpReading({
+        date: state.selectedDate,
+        timestamp: new Date().toISOString(),
+        systolic: state.bpSys,
+        diastolic: state.bpDia
+      });
+      state.bpReadings.push(saved);
+      renderBpCard();
+      showToast(`Logged BP ${saved.systolic}/${saved.diastolic} (PP ${saved.pulsePressure})`);
+    });
+    document.getElementById('bpReadingsList').addEventListener('click', async (e) => {
+      const btn = e.target.closest('[data-bp-del]');
+      if (!btn) return;
+      const id = btn.getAttribute('data-bp-del');
+      await TrackerDB.deleteBpReading(id);
+      state.bpReadings = state.bpReadings.filter((r) => r.id !== id);
+      renderBpCard();
+      showToast('Removed reading');
+    });
+
     const exList = document.getElementById('exerciseList');
     exList.addEventListener('click', async (e) => {
       const btn = e.target.closest('[data-ex-toggle]');
@@ -806,14 +1002,9 @@
       await persistCurrentEntry();
     });
 
-    // Sleep stepper & input
     async function setSleep(val) {
-      if (val === '' || val === null) {
-        state.entry.sleepHours = null;
-      } else {
-        const clamped = Math.max(0, Math.min(16, Math.round(Number(val) * 4) / 4));
-        state.entry.sleepHours = clamped;
-      }
+      if (val === '' || val === null) state.entry.sleepHours = null;
+      else state.entry.sleepHours = Math.max(0, Math.min(16, Math.round(Number(val) * 4) / 4));
       const sleepGoal = Number(state.settings.sleepGoal) || 7.5;
       document.getElementById('sleepInput').value = state.entry.sleepHours ?? '';
       document.getElementById('sleepProgressFill').style.width = `${state.entry.sleepHours ? Math.min(100, (state.entry.sleepHours / sleepGoal) * 100) : 0}%`;
@@ -831,15 +1022,11 @@
       setSleep(e.target.value.trim() === '' ? null : parseFloat(e.target.value));
     });
 
-    // Weight
     document.getElementById('logWeightBtn').addEventListener('click', () => handleLogWeight(false));
     document.getElementById('weightInput').addEventListener('input', (e) => {
       const val = parseFloat(e.target.value);
-      if (Number.isFinite(val) && val >= 40 && val <= 700) {
-        updateBmiDisplay(val);
-      } else if (e.target.value.trim() === '') {
-        renderWeighInCard();
-      }
+      if (Number.isFinite(val) && val >= 40 && val <= 700) updateBmiDisplay(val);
+      else if (e.target.value.trim() === '') renderWeighInCard();
     });
     document.getElementById('weightInput').addEventListener('keydown', (e) => {
       if (e.key === 'Enter') handleLogWeight(false);
@@ -861,7 +1048,6 @@
       showToast('Cleared weigh-in for this day');
     });
 
-    // Progress range & calendar
     document.querySelectorAll('[data-range]').forEach((btn) => {
       btn.addEventListener('click', () => {
         state.range = btn.getAttribute('data-range');
@@ -879,12 +1065,10 @@
     document.getElementById('calendarGrid').addEventListener('click', async (e) => {
       const btn = e.target.closest('[data-cal-date]');
       if (!btn || btn.disabled) return;
-      const key = btn.getAttribute('data-cal-date');
-      await selectDate(key);
+      await selectDate(btn.getAttribute('data-cal-date'));
       switchTab('today');
     });
 
-    // Settings: Transgressions CRUD
     document.getElementById('settingsTransgList').addEventListener('change', async (e) => {
       const input = e.target.closest('[data-transg-rename]');
       if (!input) return;
@@ -920,7 +1104,29 @@
       showToast(`Added "${name}"`);
     });
 
-    // Settings: Goals & Height
+    document.getElementById('cleanStreakGoalInput').addEventListener('change', async (e) => {
+      const val = Math.max(1, Math.min(30, parseInt(e.target.value, 10) || 3));
+      state.settings.cleanStreakGoal = val;
+      e.target.value = val;
+      await TrackerDB.setSetting('cleanStreakGoal', val);
+      showToast(`Clean streak bonus: every ${val} day(s)`);
+    });
+    document.getElementById('exerciseBonusGoalInput').addEventListener('change', async (e) => {
+      const val = Math.max(1, Math.min(21, parseInt(e.target.value, 10) || 5));
+      state.settings.exerciseBonusGoal = val;
+      e.target.value = val;
+      await TrackerDB.setSetting('exerciseBonusGoal', val);
+      showToast(`Exercise bonus: ${val} workouts in 7 days`);
+    });
+    document.getElementById('rankIndexInput').addEventListener('change', async (e) => {
+      const val = Math.max(1, Math.min(52, parseInt(e.target.value, 10) || 52));
+      state.settings.characterRank = val;
+      e.target.value = val;
+      await TrackerDB.setSetting('characterRank', val);
+      renderCharacterCard();
+      showToast(`Rank set to #${val} (${getCharacterByRank(val).name})`);
+    });
+
     async function saveHeight() {
       const ft = Math.max(3, Math.min(8, parseInt(document.getElementById('heightFeetInput').value, 10) || 5));
       const inches = Math.max(0, Math.min(11, parseInt(document.getElementById('heightInchesInput').value, 10) || 0));
@@ -928,10 +1134,7 @@
       state.settings.heightInches = inches;
       document.getElementById('heightFeetInput').value = ft;
       document.getElementById('heightInchesInput').value = inches;
-      await Promise.all([
-        TrackerDB.setSetting('heightFeet', ft),
-        TrackerDB.setSetting('heightInches', inches)
-      ]);
+      await Promise.all([TrackerDB.setSetting('heightFeet', ft), TrackerDB.setSetting('heightInches', inches)]);
       showToast(`Height set to ${ft}' ${inches}"`);
     }
     document.getElementById('heightFeetInput').addEventListener('change', saveHeight);
@@ -956,13 +1159,11 @@
       }
     });
 
-    // Settings: Google Sheets sync
     document.getElementById('saveSheetsUrlBtn').addEventListener('click', async () => {
       const url = document.getElementById('sheetsUrlInput').value.trim();
       state.settings.sheetsWebhookUrl = url;
       await TrackerDB.setSetting('sheetsWebhookUrl', url);
       renderSettings();
-      updateHeader();
       showToast(url ? 'Google Sheets URL saved' : 'Disconnected Google Sheets');
     });
     document.getElementById('testSheetsBtn').addEventListener('click', async () => {
@@ -981,14 +1182,22 @@
         return;
       }
       try {
-        await SheetsSync.pushAll(url, state.allEntries, state.settings);
-        showToast(`Synced ${state.allEntries.length} day(s) to Sheets`);
+        await SheetsSync.pushAll(url, state.allEntries, state.settings, state.bpReadings);
+        const nowIso = new Date().toISOString();
+        for (const e of state.allEntries) {
+          await TrackerDB.markEntrySynced(e.date, nowIso);
+          e.syncedAt = nowIso;
+        }
+        if (state.bpReadings.length > 0) {
+          await TrackerDB.markBpReadingsSynced(state.bpReadings.map((r) => r.id), nowIso);
+          state.bpReadings.forEach((r) => { r.syncedAt = nowIso; });
+        }
+        showToast(`Synced ${state.allEntries.length} day(s) & ${state.bpReadings.length} BP reading(s)`);
       } catch (err) {
         showToast(`Sync failed: ${err.message}`);
       }
     });
 
-    // Export / Import / Reset
     document.getElementById('exportCsvBtn').addEventListener('click', async () => {
       const csv = await TrackerDB.exportCsv();
       downloadFile(`daily-tracker-${toDateKey(new Date())}.csv`, csv, 'text/csv;charset=utf-8');
@@ -1007,6 +1216,7 @@
         const count = await TrackerDB.importJson(text);
         state.settings = await TrackerDB.getSettings();
         state.allEntries = await TrackerDB.getAllEntries();
+        state.bpReadings = await TrackerDB.getAllBpReadings();
         state.entry = await TrackerDB.getEntry(state.selectedDate);
         applyTheme();
         renderSettings();
@@ -1022,13 +1232,13 @@
       await TrackerDB.clearAllData();
       state.settings = await TrackerDB.getSettings();
       state.allEntries = [];
+      state.bpReadings = [];
       state.entry = await TrackerDB.getEntry(state.selectedDate);
       applyTheme();
       renderSettings();
       showToast('Local data reset');
     });
 
-    // PWA install prompt capture
     window.addEventListener('beforeinstallprompt', (e) => {
       e.preventDefault();
       state.deferredInstallPrompt = e;
@@ -1040,16 +1250,19 @@
     });
   }
 
-  // ---------- Init ----------
   async function init() {
     state.settings = await TrackerDB.getSettings();
     state.allEntries = await TrackerDB.getAllEntries();
+    state.bpReadings = await TrackerDB.getAllBpReadings();
+    await evaluatePreviousDays();
     state.entry = await TrackerDB.getEntry(state.selectedDate);
 
     applyTheme();
     bindEvents();
     updateHeader();
     renderToday();
+
+    autoSyncPastDays();
 
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
       navigator.serviceWorker.register('./sw.js').catch(() => {});
