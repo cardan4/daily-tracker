@@ -1,12 +1,13 @@
 /**
  * Local IndexedDB database for Daily Behavior & Health Tracker.
- * Stores daily records in `entries` (keyed by YYYY-MM-DD) and preferences in `settings`.
+ * Stores daily records in `entries`, BP readings in `bp_readings`, and preferences in `settings`.
  */
 (function () {
   const DB_NAME = 'daily_behavior_tracker_v1';
-  const DB_VERSION = 1;
+  const DB_VERSION = 2;
   const STORE_ENTRIES = 'entries';
   const STORE_SETTINGS = 'settings';
+  const STORE_BP = 'bp_readings';
 
   const DEFAULT_TRANSGRESSIONS = [
     { id: 'junk', name: 'Junk Food' },
@@ -31,7 +32,16 @@
     transgressions: DEFAULT_TRANSGRESSIONS,
     exercises: DEFAULT_EXERCISES,
     sheetsWebhookUrl: '',
-    lastSyncAt: null
+    lastSyncAt: null,
+    cleanStreakGoal: 3,
+    exerciseBonusGoal: 5,
+    foodBalance: 0,
+    foodBalanceStartDate: '2026-12-27',
+    nonNegStreak: 0,
+    rankStreak: 0,
+    characterRank: 52,
+    lastEvaluatedDate: null,
+    lastExerciseBonusDate: null
   };
 
   let dbPromise = null;
@@ -47,6 +57,9 @@
         }
         if (!db.objectStoreNames.contains(STORE_SETTINGS)) {
           db.createObjectStore(STORE_SETTINGS, { keyPath: 'key' });
+        }
+        if (!db.objectStoreNames.contains(STORE_BP)) {
+          db.createObjectStore(STORE_BP, { keyPath: 'id' });
         }
       };
       req.onsuccess = () => resolve(req.result);
@@ -86,6 +99,7 @@
       exercises: {},
       sleepHours: null,
       weightLbs: null,
+      foodBalance: null,
       updatedAt: null,
       syncedAt: null
     };
@@ -110,19 +124,12 @@
     const raw = (w / (totalInches * totalInches)) * 703;
     const value = Math.round(raw * 10) / 10;
     let classification;
-    if (value < 18.5) {
-      classification = 'Underweight';
-    } else if (value < 25) {
-      classification = 'Healthy Weight';
-    } else if (value < 30) {
-      classification = 'Overweight';
-    } else if (value < 35) {
-      classification = 'Obesity (Class 1)';
-    } else if (value < 40) {
-      classification = 'Obesity (Class 2)';
-    } else {
-      classification = 'Obesity (Class 3 / Severe Obesity)';
-    }
+    if (value < 18.5) classification = 'Underweight';
+    else if (value < 25) classification = 'Healthy Weight';
+    else if (value < 30) classification = 'Overweight';
+    else if (value < 35) classification = 'Obesity (Class 1)';
+    else if (value < 40) classification = 'Obesity (Class 2)';
+    else classification = 'Obesity (Class 3 / Severe Obesity)';
     return {
       raw,
       value,
@@ -165,6 +172,49 @@
       await txPromise(STORE_ENTRIES, 'readwrite', (s) => s.put(existing));
     },
 
+    async saveBpReading(reading) {
+      const payload = {
+        id: reading.id || `bp_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+        date: reading.date,
+        timestamp: reading.timestamp || new Date().toISOString(),
+        systolic: Number(reading.systolic),
+        diastolic: Number(reading.diastolic),
+        pulsePressure: Number(reading.systolic) - Number(reading.diastolic),
+        syncedAt: reading.syncedAt || null
+      };
+      await txPromise(STORE_BP, 'readwrite', (s) => s.put(payload));
+      return payload;
+    },
+
+    async getAllBpReadings() {
+      const records = await txPromise(STORE_BP, 'readonly', (s) => s.getAll());
+      return (records || []).sort((a, b) => a.timestamp.localeCompare(b.timestamp));
+    },
+
+    async deleteBpReading(id) {
+      await txPromise(STORE_BP, 'readwrite', (s) => s.delete(id));
+    },
+
+    async markBpReadingsSynced(ids, syncedAtIso) {
+      const db = await openDb();
+      const iso = syncedAtIso || new Date().toISOString();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_BP, 'readwrite');
+        const store = tx.objectStore(STORE_BP);
+        ids.forEach((id) => {
+          const req = store.get(id);
+          req.onsuccess = () => {
+            if (req.result) {
+              req.result.syncedAt = iso;
+              store.put(req.result);
+            }
+          };
+        });
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    },
+
     async getSettings() {
       const rows = await txPromise(STORE_SETTINGS, 'readonly', (s) => s.getAll());
       const merged = JSON.parse(JSON.stringify(DEFAULT_SETTINGS));
@@ -184,23 +234,29 @@
     async clearAllData() {
       const db = await openDb();
       return new Promise((resolve, reject) => {
-        const tx = db.transaction([STORE_ENTRIES, STORE_SETTINGS], 'readwrite');
+        const tx = db.transaction([STORE_ENTRIES, STORE_SETTINGS, STORE_BP], 'readwrite');
         tx.objectStore(STORE_ENTRIES).clear();
         tx.objectStore(STORE_SETTINGS).clear();
+        tx.objectStore(STORE_BP).clear();
         tx.oncomplete = () => resolve();
         tx.onerror = () => reject(tx.error);
       });
     },
 
     async exportJson() {
-      const [settings, entries] = await Promise.all([this.getSettings(), this.getAllEntries()]);
+      const [settings, entries, bpReadings] = await Promise.all([
+        this.getSettings(),
+        this.getAllEntries(),
+        this.getAllBpReadings()
+      ]);
       return JSON.stringify(
         {
           app: 'DailyBehaviorTracker',
-          version: 1,
+          version: 2,
           exportedAt: new Date().toISOString(),
           settings,
-          entries
+          entries,
+          bpReadings
         },
         null,
         2
@@ -214,12 +270,18 @@
       }
       const db = await openDb();
       await new Promise((resolve, reject) => {
-        const tx = db.transaction([STORE_ENTRIES, STORE_SETTINGS], 'readwrite');
+        const tx = db.transaction([STORE_ENTRIES, STORE_SETTINGS, STORE_BP], 'readwrite');
         const entryStore = tx.objectStore(STORE_ENTRIES);
         const settingStore = tx.objectStore(STORE_SETTINGS);
+        const bpStore = tx.objectStore(STORE_BP);
         for (const entry of parsed.entries) {
           if (entry && /^\d{4}-\d{2}-\d{2}$/.test(entry.date)) {
             entryStore.put({ ...createBlankEntry(entry.date), ...entry });
+          }
+        }
+        if (Array.isArray(parsed.bpReadings)) {
+          for (const r of parsed.bpReadings) {
+            if (r && r.id) bpStore.put(r);
           }
         }
         if (parsed.settings && typeof parsed.settings === 'object') {
@@ -242,8 +304,9 @@
 
       const headers = [
         'date',
-        'total_transgressions',
-        ...transgCols.map((t) => `transg_${t.name}`),
+        'total_penalties',
+        'food_balance',
+        ...transgCols.map((t) => `penalty_${t.name}`),
         'note',
         ...exCols.flatMap((e) => [`ex_${e.name}_done`, `ex_${e.name}_min`]),
         'sleep_hours',
@@ -260,6 +323,7 @@
         const row = [
           entry.date,
           total,
+          entry.foodBalance ?? '',
           ...transgCols.map((t) => Number(entry.transgressions?.[t.id] || 0)),
           entry.note || '',
           ...exCols.flatMap((e) => {
