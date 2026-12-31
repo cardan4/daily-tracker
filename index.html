@@ -64,7 +64,6 @@
           <div class="character-info">
             <div class="character-top-row">
               <span id="characterName" class="character-name">Jabba the Hutt (Star Wars)</span>
-              <span id="characterRankPill" class="meta-pill accent">#52 / 52</span>
             </div>
             <p id="characterDesc" class="character-desc">Ground zero; logging week one on the board.</p>
             <p id="characterStreakLine" class="character-streak">0/7 non-negative days to rank up</p>
@@ -89,13 +88,13 @@
           <div class="card-head" style="margin-bottom: 6px;">
             <div>
               <h2 id="balanceHeading" class="card-title">Food Balance</h2>
-              <p id="balanceMeta" class="card-sub">−1 per penalty · +1 streak &amp; exercise bonus</p>
+              <p id="balanceMeta" class="card-sub">−1 per penalty · +1 3-day clean &amp; Mon–Sun ex bonus</p>
             </div>
             <span id="foodBalanceValue" class="balance-score">0</span>
           </div>
           <div class="balance-chips">
             <span id="streakBonusChip" class="meta-pill">Streak: 0/3d</span>
-            <span id="exerciseBonusChip" class="meta-pill">7d Ex: 0/5</span>
+            <span id="exerciseBonusChip" class="meta-pill">Wk Ex: 0/4</span>
           </div>
         </section>
 
@@ -122,14 +121,14 @@
               <h2 id="bpHeading" class="card-title">Blood Pressure</h2>
               <p class="card-sub">Log multiple readings per day (syncs next day)</p>
             </div>
-            <span id="bpPulsePressurePill" class="meta-pill accent">PP: 40</span>
+            <span id="bpPulsePressurePill" class="meta-pill accent">PP: 50</span>
           </div>
           <div class="bp-controls">
             <div class="bp-field">
               <span class="bp-label">Systolic (mmHg)</span>
               <div class="stepper-group">
                 <button type="button" id="bpSysMinusBtn" class="stepper-btn" aria-label="Decrease systolic by 1">−</button>
-                <span id="bpSysVal" class="bp-num">120</span>
+                <span id="bpSysVal" class="bp-num">130</span>
                 <button type="button" id="bpSysPlusBtn" class="stepper-btn" aria-label="Increase systolic by 1">+</button>
               </div>
             </div>
@@ -166,10 +165,10 @@
               <p id="sleepGoalHint" class="card-sub">Goal: 7.5 hrs / night</p>
             </div>
             <div class="stepper-group">
-              <button type="button" id="sleepMinusBtn" class="stepper-btn" aria-label="Decrease sleep by half an hour">−</button>
+              <button type="button" id="sleepMinusBtn" class="stepper-btn" aria-label="Decrease sleep by 15 minutes">−</button>
               <input type="number" id="sleepInput" class="sleep-input" min="0" max="16" step="0.25" aria-label="Hours slept" />
               <span class="sleep-unit">h</span>
-              <button type="button" id="sleepPlusBtn" class="stepper-btn" aria-label="Increase sleep by half an hour">+</button>
+              <button type="button" id="sleepPlusBtn" class="stepper-btn" aria-label="Increase sleep by 15 minutes">+</button>
             </div>
           </div>
           <div class="progress-track" aria-hidden="true">
@@ -187,11 +186,13 @@
             <span id="weightCooldownPill" class="meta-pill">Ready</span>
           </div>
           <div class="weight-input-row">
+            <button type="button" id="weightMinusBtn" class="stepper-btn" aria-label="Decrease weight by 0.1 lb">−</button>
             <div class="input-with-unit">
               <label for="weightInput" class="sr-only">Body weight in pounds</label>
               <input type="number" id="weightInput" class="text-input num-input" min="40" max="700" step="0.1" inputmode="decimal" placeholder="Enter weight" />
               <span class="input-unit">lb</span>
             </div>
+            <button type="button" id="weightPlusBtn" class="stepper-btn" aria-label="Increase weight by 0.1 lb">+</button>
             <button type="button" id="logWeightBtn" class="primary-btn">Log</button>
             <button type="button" id="clearWeightBtn" class="ghost-btn hidden" aria-label="Clear today's weigh-in">Clear</button>
           </div>
@@ -338,11 +339,11 @@
         <section class="card">
           <h2 class="card-title">Food Balance &amp; Bonus Rules</h2>
           <div class="setting-row">
-            <label for="cleanStreakGoalInput">Non-negative days for +1 bonus</label>
+            <label for="cleanStreakGoalInput">Clean days in a row for +1 bonus</label>
             <input type="number" id="cleanStreakGoalInput" class="mini-num-input" min="1" max="30" step="1" />
           </div>
           <div class="setting-row">
-            <label for="exerciseBonusGoalInput">Workouts in 7 days for +1 bonus</label>
+            <label for="exerciseBonusGoalInput">Workouts per week (Mon–Sun) for +1 bonus</label>
             <input type="number" id="exerciseBonusGoalInput" class="mini-num-input" min="1" max="21" step="1" />
           </div>
           <div class="setting-row">

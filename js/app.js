@@ -72,7 +72,7 @@
     entry: null,
     allEntries: [],
     bpReadings: [],
-    bpSys: 120,
+    bpSys: 130,
     bpDia: 80,
     pendingWeightValue: null,
     deferredInstallPrompt: null,
@@ -155,11 +155,12 @@
     return false;
   }
 
-  function getRollingExerciseCount(anchorKey) {
-    const start = addDays(anchorKey, -6);
+  function getWeekExerciseCount(anchorKey) {
+    const mon = getMondayKey(anchorKey);
+    const sun = addDays(mon, 6);
     let count = 0;
     for (const entry of state.allEntries) {
-      if (entry.date < start || entry.date > anchorKey) continue;
+      if (entry.date < mon || entry.date > sun) continue;
       for (const ex of state.settings.exercises) {
         if (entry.exercises?.[ex.id]?.done) count++;
       }
@@ -251,7 +252,6 @@
       </svg>
     `;
     document.getElementById('characterName').textContent = char.name;
-    document.getElementById('characterRankPill').textContent = `#${rank} / 52`;
     document.getElementById('characterDesc').textContent = char.desc;
     const rankStreak = Number(state.settings.rankStreak) || 0;
     document.getElementById('characterStreakLine').textContent = rank === 1
@@ -259,79 +259,137 @@
       : `${rankStreak}/7 non-negative days to rank up`;
   }
 
-  async function evaluatePreviousDays() {
+  async function recalculateFoodBalance(options = {}) {
+    const persistPastEntries = options.persistPastEntries !== false;
     const today = toDateKey(new Date());
-    const startDate = state.settings.foodBalanceStartDate || today;
-    let lastEval = state.settings.lastEvaluatedDate;
-    if (!lastEval) {
-      lastEval = addDays(startDate, -1);
-      state.settings.lastEvaluatedDate = lastEval;
-      await TrackerDB.setSetting('lastEvaluatedDate', lastEval);
+    const startDate = state.settings.foodBalanceStartDate || '2026-12-26';
+    const yesterday = addDays(today, -1);
+    const streakGoal = Math.max(1, Number(state.settings.cleanStreakGoal) || 3);
+    const exGoal = Math.max(1, Number(state.settings.exerciseBonusGoal) || 4);
+    const entryMap = new Map(state.allEntries.map((e) => [e.date, e]));
+
+    // Ensure any currently open unsaved edits on state.entry are reflected
+    if (state.entry && state.entry.date) {
+      entryMap.set(state.entry.date, state.entry);
     }
 
-    const yesterday = addDays(today, -1);
-    let cursor = addDays(lastEval, 1);
-    let changed = false;
+    let balance = 0;
+    let cleanStreak = 0;
+    let rankStreak = 0;
+    let rank = 52;
+    const awardedWeeks = new Set();
+    const weekWorkouts = new Map();
 
+    // Count workouts per Mon-Sun week across all known entries
+    for (const entry of entryMap.values()) {
+      if (entry.date < startDate || entry.date > today) continue;
+      const mon = getMondayKey(entry.date);
+      let dayCount = 0;
+      for (const ex of state.settings.exercises) {
+        if (entry.exercises?.[ex.id]?.done) dayCount += 1;
+      }
+      if (dayCount > 0) {
+        weekWorkouts.set(mon, (weekWorkouts.get(mon) || 0) + dayCount);
+      }
+    }
+
+    let cursor = startDate;
+    const entriesToUpdate = [];
+
+    // Replay finalized days: startDate through yesterday
     while (cursor <= yesterday) {
-      if (cursor >= startDate) {
-        let balance = Number(state.settings.foodBalance) || 0;
-        let nonNegStreak = Number(state.settings.nonNegStreak) || 0;
-        let rankStreak = Number(state.settings.rankStreak) || 0;
-        let rank = Math.max(1, Math.min(52, Number(state.settings.characterRank) || 52));
-        const streakGoal = Math.max(1, Number(state.settings.cleanStreakGoal) || 3);
-        const exGoal = Math.max(1, Number(state.settings.exerciseBonusGoal) || 5);
+      const entry = entryMap.get(cursor);
+      const penalties = entry ? getTotalTransgressions(entry) : 0;
 
-        if (balance >= 0) {
-          nonNegStreak += 1;
-          rankStreak += 1;
-          if (nonNegStreak >= streakGoal) {
-            balance += 1;
-            nonNegStreak = 0;
-          }
-          if (rankStreak >= 7) {
-            if (rank > 1) rank -= 1;
-            rankStreak = 0;
-          }
-        } else {
-          nonNegStreak = 0;
-          rankStreak = 0;
-          if (rank < 52) rank += 1;
-        }
+      balance -= penalties;
 
-        const exCount = getRollingExerciseCount(cursor);
-        const lastExBonus = state.settings.lastExerciseBonusDate;
-        if (exCount >= exGoal && (!lastExBonus || daysBetween(lastExBonus, cursor) >= 7)) {
+      if (penalties === 0) {
+        cleanStreak += 1;
+        if (cleanStreak >= streakGoal) {
           balance += 1;
-          state.settings.lastExerciseBonusDate = cursor;
-          await TrackerDB.setSetting('lastExerciseBonusDate', cursor);
+          cleanStreak = 0;
         }
-
-        state.settings.foodBalance = balance;
-        state.settings.nonNegStreak = nonNegStreak;
-        state.settings.rankStreak = rankStreak;
-        state.settings.characterRank = rank;
-
-        const entry = await TrackerDB.getEntry(cursor);
-        entry.foodBalance = balance;
-        await TrackerDB.saveEntry(entry);
-
-        changed = true;
+      } else {
+        cleanStreak = 0;
       }
 
-      lastEval = cursor;
-      state.settings.lastEvaluatedDate = lastEval;
+      // Mon-Sun exercise bonus: award +1 once a week reaches exGoal total workouts
+      const weekKey = getMondayKey(cursor);
+      if (!awardedWeeks.has(weekKey) && (weekWorkouts.get(weekKey) || 0) >= exGoal) {
+        // Check if bonus was reached on or before this cursor day
+        let running = 0;
+        let d = weekKey < startDate ? startDate : weekKey;
+        while (d <= cursor) {
+          const e = entryMap.get(d);
+          if (e) {
+            for (const ex of state.settings.exercises) {
+              if (e.exercises?.[ex.id]?.done) running += 1;
+            }
+          }
+          d = addDays(d, 1);
+        }
+        if (running >= exGoal) {
+          balance += 1;
+          awardedWeeks.add(weekKey);
+        }
+      }
+
+      if (balance >= 0) {
+        rankStreak += 1;
+        if (rankStreak >= 7) {
+          if (rank > 1) rank -= 1;
+          rankStreak = 0;
+        }
+      } else {
+        rankStreak = 0;
+        if (rank < 52) rank += 1;
+      }
+
+      if (persistPastEntries && entry && entry.foodBalance !== balance) {
+        entry.foodBalance = balance;
+        entriesToUpdate.push(entry);
+      }
+
       cursor = addDays(cursor, 1);
     }
 
-    if (changed) {
-      await Promise.all([
-        TrackerDB.setSetting('foodBalance', state.settings.foodBalance),
-        TrackerDB.setSetting('nonNegStreak', state.settings.nonNegStreak),
-        TrackerDB.setSetting('rankStreak', state.settings.rankStreak),
-        TrackerDB.setSetting('characterRank', state.settings.characterRank),
-        TrackerDB.setSetting('lastEvaluatedDate', state.settings.lastEvaluatedDate)
-      ]);
+    // Apply today's penalties and immediate Mon-Sun exercise bonus (do NOT count today toward 3-day clean streak until after midnight)
+    const todayEntry = entryMap.get(today);
+    if (today >= startDate) {
+      const todayPenalties = todayEntry ? getTotalTransgressions(todayEntry) : 0;
+      balance -= todayPenalties;
+
+      const todayWeek = getMondayKey(today);
+      if (!awardedWeeks.has(todayWeek) && (weekWorkouts.get(todayWeek) || 0) >= exGoal) {
+        balance += 1;
+        awardedWeeks.add(todayWeek);
+      }
+    }
+
+    const weeksArr = Array.from(awardedWeeks).sort();
+    state.settings.foodBalance = balance;
+    state.settings.nonNegStreak = cleanStreak;
+    state.settings.rankStreak = rankStreak;
+    state.settings.characterRank = rank;
+    state.settings.lastEvaluatedDate = yesterday >= startDate ? yesterday : addDays(startDate, -1);
+    state.settings.exerciseBonusWeeks = weeksArr;
+
+    if (entriesToUpdate.length > 0) {
+      for (const e of entriesToUpdate) {
+        await TrackerDB.saveEntry(e);
+      }
+    }
+
+    await Promise.all([
+      TrackerDB.setSetting('foodBalance', balance),
+      TrackerDB.setSetting('nonNegStreak', cleanStreak),
+      TrackerDB.setSetting('rankStreak', rankStreak),
+      TrackerDB.setSetting('characterRank', rank),
+      TrackerDB.setSetting('lastEvaluatedDate', state.settings.lastEvaluatedDate),
+      TrackerDB.setSetting('exerciseBonusWeeks', weeksArr)
+    ]);
+
+    if (entriesToUpdate.length > 0) {
       state.allEntries = await TrackerDB.getAllEntries();
     }
   }
@@ -496,9 +554,9 @@
     const nonNegStreak = Number(state.settings.nonNegStreak) || 0;
     document.getElementById('streakBonusChip').textContent = `Streak: ${nonNegStreak}/${streakGoal}d`;
 
-    const exGoal = Math.max(1, Number(state.settings.exerciseBonusGoal) || 5);
-    const exCount = getRollingExerciseCount(state.selectedDate);
-    document.getElementById('exerciseBonusChip').textContent = `7d Ex: ${exCount}/${exGoal}`;
+    const exGoal = Math.max(1, Number(state.settings.exerciseBonusGoal) || 4);
+    const exCount = getWeekExerciseCount(state.selectedDate);
+    document.getElementById('exerciseBonusChip').textContent = `Wk Ex: ${exCount}/${exGoal}`;
   }
 
   function renderToday() {
@@ -608,31 +666,34 @@
     const prev = getLatestWeighIn(state.selectedDate);
     const nearby = getNearestWeighInWithinWeek(state.selectedDate);
 
-    input.value = currentW !== null && currentW !== undefined ? currentW : '';
+    input.value = currentW !== null && currentW !== undefined ? Number(currentW).toFixed(1) : '';
     clearBtn.classList.toggle('hidden', currentW === null || currentW === undefined);
 
     if (currentW !== null && currentW !== undefined) {
+      const wStr = Number(currentW).toFixed(1);
       const bmi = TrackerDB.computeBmi(currentW, state.settings);
       const bmiText = bmi ? ` · ${bmi.label}` : '';
-      meta.textContent = prev ? `Logged ${currentW} lb${bmiText}` : `Logged today: ${currentW} lb${bmiText}`;
+      meta.textContent = prev ? `Logged ${wStr} lb${bmiText}` : `Logged today: ${wStr} lb${bmiText}`;
       pill.textContent = 'Logged';
       pill.className = 'meta-pill ok';
       updateBmiDisplay(currentW);
     } else if (nearby) {
       const absDays = Math.abs(nearby.diffDays);
+      const wStr = Number(nearby.entry.weightLbs).toFixed(1);
       const bmi = TrackerDB.computeBmi(nearby.entry.weightLbs, state.settings);
       const bmiText = bmi ? ` · ${bmi.label}` : '';
       meta.textContent = nearby.diffDays > 0
-        ? `Last weighed ${absDays} day${absDays === 1 ? '' : 's'} ago · ${nearby.entry.weightLbs} lb${bmiText}`
-        : `Weigh-in logged ${absDays} day${absDays === 1 ? '' : 's'} later · ${nearby.entry.weightLbs} lb${bmiText}`;
+        ? `Last weighed ${absDays} day${absDays === 1 ? '' : 's'} ago · ${wStr} lb${bmiText}`
+        : `Weigh-in logged ${absDays} day${absDays === 1 ? '' : 's'} later · ${wStr} lb${bmiText}`;
       pill.textContent = nearby.diffDays > 0 ? `${absDays}/7 days` : 'Within 7d';
       pill.className = 'meta-pill warn';
       updateBmiDisplay(nearby.entry.weightLbs);
     } else if (prev) {
       const diffDays = daysBetween(prev.date, state.selectedDate);
+      const wStr = Number(prev.weightLbs).toFixed(1);
       const bmi = TrackerDB.computeBmi(prev.weightLbs, state.settings);
       const bmiText = bmi ? ` · ${bmi.label}` : '';
-      meta.textContent = `Last weighed ${diffDays} day${diffDays === 1 ? '' : 's'} ago · ${prev.weightLbs} lb${bmiText}`;
+      meta.textContent = `Last weighed ${diffDays} day${diffDays === 1 ? '' : 's'} ago · ${wStr} lb${bmiText}`;
       pill.textContent = 'Ready';
       pill.className = 'meta-pill accent';
       updateBmiDisplay(prev.weightLbs);
@@ -669,8 +730,8 @@
         const absDays = Math.abs(nearby.diffDays);
         state.pendingWeightValue = rounded;
         document.getElementById('weightGuardText').textContent = nearby.diffDays > 0
-          ? `You already weighed in ${absDays} day${absDays === 1 ? '' : 's'} ago (${nearby.entry.weightLbs} lb on ${nearby.entry.date}). Weigh-ins are limited to once every 7 days.`
-          : `You already have a weigh-in ${absDays} day${absDays === 1 ? '' : 's'} later (${nearby.entry.weightLbs} lb on ${nearby.entry.date}).`;
+          ? `You already weighed in ${absDays} day${absDays === 1 ? '' : 's'} ago (${Number(nearby.entry.weightLbs).toFixed(1)} lb on ${nearby.entry.date}). Weigh-ins are limited to once every 7 days.`
+          : `You already have a weigh-in ${absDays} day${absDays === 1 ? '' : 's'} later (${Number(nearby.entry.weightLbs).toFixed(1)} lb on ${nearby.entry.date}).`;
         document.getElementById('weightGuardAlert').classList.remove('hidden');
         return;
       }
@@ -681,7 +742,7 @@
     document.getElementById('weightGuardAlert').classList.add('hidden');
     await persistCurrentEntry();
     renderWeighInCard();
-    showToast(`Saved ${rounded} lb`);
+    showToast(`Saved ${rounded.toFixed(1)} lb`);
   }
 
   function getFilteredEntries() {
@@ -840,7 +901,7 @@
     document.getElementById('heightInchesInput').value = state.settings.heightInches ?? 10;
     document.getElementById('sleepGoalInput').value = state.settings.sleepGoal;
     document.getElementById('cleanStreakGoalInput').value = state.settings.cleanStreakGoal ?? 3;
-    document.getElementById('exerciseBonusGoalInput').value = state.settings.exerciseBonusGoal ?? 5;
+    document.getElementById('exerciseBonusGoalInput').value = state.settings.exerciseBonusGoal ?? 4;
     document.getElementById('rankIndexInput').value = state.settings.characterRank ?? 52;
 
     document.getElementById('settingsTransgList').innerHTML = state.settings.transgressions.map((item) => `
@@ -925,16 +986,11 @@
       state.entry.transgressions = state.entry.transgressions || {};
       const oldVal = Number(state.entry.transgressions[id] || 0);
       const next = Math.max(0, oldVal + delta);
-      const actualDelta = next - oldVal;
       state.entry.transgressions[id] = next;
 
-      if (actualDelta !== 0) {
-        state.settings.foodBalance = (Number(state.settings.foodBalance) || 0) - actualDelta;
-        await TrackerDB.setSetting('foodBalance', state.settings.foodBalance);
-      }
-
-      renderToday();
       await persistCurrentEntry();
+      await recalculateFoodBalance({ persistPastEntries: true });
+      renderToday();
     });
 
     document.getElementById('dailyNoteInput').addEventListener('input', (e) => {
@@ -989,6 +1045,11 @@
       const prev = state.entry.exercises[id] || { done: false, minutes: '' };
       state.entry.exercises[id] = { ...prev, done: !prev.done };
       await persistCurrentEntry();
+      const prevBal = state.settings.foodBalance;
+      await recalculateFoodBalance({ persistPastEntries: true });
+      if (state.settings.foodBalance > prevBal) {
+        showToast('Weekly exercise goal hit! +1 Food Balance');
+      }
       renderToday();
     });
     exList.addEventListener('change', async (e) => {
@@ -1011,16 +1072,36 @@
       await persistCurrentEntry();
     }
     document.getElementById('sleepMinusBtn').addEventListener('click', () => {
-      const curr = state.entry.sleepHours === null || state.entry.sleepHours === undefined ? Number(state.settings.sleepGoal) || 7.5 : Number(state.entry.sleepHours);
-      setSleep(curr - 0.5);
+      const curr = state.entry.sleepHours === null || state.entry.sleepHours === undefined ? 7 : Number(state.entry.sleepHours);
+      setSleep(curr - 0.25);
     });
     document.getElementById('sleepPlusBtn').addEventListener('click', () => {
-      const curr = state.entry.sleepHours === null || state.entry.sleepHours === undefined ? (Number(state.settings.sleepGoal) || 7.5) - 0.5 : Number(state.entry.sleepHours);
-      setSleep(curr + 0.5);
+      const curr = state.entry.sleepHours === null || state.entry.sleepHours === undefined ? 7 : Number(state.entry.sleepHours);
+      setSleep(curr + 0.25);
     });
     document.getElementById('sleepInput').addEventListener('change', (e) => {
       setSleep(e.target.value.trim() === '' ? null : parseFloat(e.target.value));
     });
+
+    function stepWeightInput(delta) {
+      const input = document.getElementById('weightInput');
+      const parsed = parseFloat(input.value);
+      let base;
+      if (Number.isFinite(parsed) && parsed >= 40 && parsed <= 700) {
+        base = parsed;
+      } else {
+        const prev = getLatestWeighIn(state.selectedDate);
+        const nearby = getNearestWeighInWithinWeek(state.selectedDate);
+        if (prev && Number.isFinite(Number(prev.weightLbs))) base = Number(prev.weightLbs);
+        else if (nearby && Number.isFinite(Number(nearby.entry.weightLbs))) base = Number(nearby.entry.weightLbs);
+        else base = 216.0;
+      }
+      const next = Math.max(40, Math.min(700, Math.round((base + delta) * 10) / 10));
+      input.value = next.toFixed(1);
+      updateBmiDisplay(next);
+    }
+    document.getElementById('weightMinusBtn').addEventListener('click', () => stepWeightInput(-0.1));
+    document.getElementById('weightPlusBtn').addEventListener('click', () => stepWeightInput(0.1));
 
     document.getElementById('logWeightBtn').addEventListener('click', () => handleLogWeight(false));
     document.getElementById('weightInput').addEventListener('input', (e) => {
@@ -1109,14 +1190,16 @@
       state.settings.cleanStreakGoal = val;
       e.target.value = val;
       await TrackerDB.setSetting('cleanStreakGoal', val);
-      showToast(`Clean streak bonus: every ${val} day(s)`);
+      await recalculateFoodBalance({ persistPastEntries: true });
+      showToast(`Clean streak bonus: every ${val} clean day(s)`);
     });
     document.getElementById('exerciseBonusGoalInput').addEventListener('change', async (e) => {
-      const val = Math.max(1, Math.min(21, parseInt(e.target.value, 10) || 5));
+      const val = Math.max(1, Math.min(21, parseInt(e.target.value, 10) || 4));
       state.settings.exerciseBonusGoal = val;
       e.target.value = val;
       await TrackerDB.setSetting('exerciseBonusGoal', val);
-      showToast(`Exercise bonus: ${val} workouts in 7 days`);
+      await recalculateFoodBalance({ persistPastEntries: true });
+      showToast(`Exercise bonus: ${val} workouts per Mon–Sun week`);
     });
     document.getElementById('rankIndexInput').addEventListener('change', async (e) => {
       const val = Math.max(1, Math.min(52, parseInt(e.target.value, 10) || 52));
@@ -1250,11 +1333,27 @@
     });
   }
 
+  async function runMigrations() {
+    if (state.settings.schemaMigrationV3) return;
+    const newExercises = JSON.parse(JSON.stringify(TrackerDB.DEFAULT_EXERCISES));
+    state.settings.exercises = newExercises;
+    state.settings.foodBalanceStartDate = '2026-12-26';
+    state.settings.exerciseBonusGoal = 4;
+    state.settings.schemaMigrationV3 = true;
+    await Promise.all([
+      TrackerDB.setSetting('exercises', newExercises),
+      TrackerDB.setSetting('foodBalanceStartDate', '2026-12-26'),
+      TrackerDB.setSetting('exerciseBonusGoal', 4),
+      TrackerDB.setSetting('schemaMigrationV3', true)
+    ]);
+  }
+
   async function init() {
     state.settings = await TrackerDB.getSettings();
+    await runMigrations();
     state.allEntries = await TrackerDB.getAllEntries();
     state.bpReadings = await TrackerDB.getAllBpReadings();
-    await evaluatePreviousDays();
+    await recalculateFoodBalance({ persistPastEntries: true });
     state.entry = await TrackerDB.getEntry(state.selectedDate);
 
     applyTheme();

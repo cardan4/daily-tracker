@@ -16,11 +16,11 @@
   ];
 
   const DEFAULT_EXERCISES = [
-    { id: 'zone2', name: 'Zone 2', weeklyGoal: 3 },
-    { id: 'zone5', name: 'Zone 5', weeklyGoal: 1 },
-    { id: 'strength', name: 'Strength', weeklyGoal: 3 },
-    { id: 'flexibility', name: 'Flexibility', weeklyGoal: 3 },
-    { id: 'balance', name: 'Balance', weeklyGoal: 2 }
+    { id: 'bootcamp', name: 'Boot Camp', weeklyGoal: 2 },
+    { id: 'strength', name: 'Strength', weeklyGoal: 1 },
+    { id: 'sprints_4x4', name: 'Sprints/4x4s', weeklyGoal: 1 },
+    { id: 'zone2_run_walk', name: 'Zone 2 Run/Walk', weeklyGoal: 1 },
+    { id: 'yoga', name: 'Yoga', weeklyGoal: 1 }
   ];
 
   const DEFAULT_SETTINGS = {
@@ -34,14 +34,16 @@
     sheetsWebhookUrl: '',
     lastSyncAt: null,
     cleanStreakGoal: 3,
-    exerciseBonusGoal: 5,
+    exerciseBonusGoal: 4,
     foodBalance: 0,
-    foodBalanceStartDate: '2026-12-27',
+    foodBalanceStartDate: '2026-12-26',
     nonNegStreak: 0,
     rankStreak: 0,
     characterRank: 52,
     lastEvaluatedDate: null,
-    lastExerciseBonusDate: null
+    lastExerciseBonusDate: null,
+    exerciseBonusWeeks: [],
+    schemaMigrationV3: false
   };
 
   let dbPromise = null;
