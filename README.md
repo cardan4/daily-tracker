@@ -10,20 +10,20 @@ A lightweight, offline-first Progressive Web App (PWA) hosted on GitHub Pages fo
   - Going **7 consecutive days** with a non-negative Food Balance promotes you to the next character (resetting the 7-day counter). Going negative drops you back one rank (floor at `#52`).
 
 - **Food Penalties & Food Balance**
-  - Starts at `0`. Each logged Food Penalty subtracts **1 point**.
-  - **Clean Streak Bonus:** Every *N* consecutive days with a non-negative balance (default **3 days**, adjustable in Settings) awards **+1 point**.
-  - **Rolling 7-Day Exercise Bonus:** Logging *N* workouts in any rolling 7-day window (default **5 workouts**, adjustable in Settings) awards **+1 point**.
+  - Starts at `0` (recalculated deterministically from `2026-12-26`). Each logged Food Penalty subtracts **1 point**.
+  - **Clean Streak Bonus:** Every *N* consecutive **clean days** (0 food penalties logged; default **3 days**, adjustable in Settings) awards **+1 point**.
+  - **Monday–Sunday Exercise Bonus:** Logging *N* total workouts in a Mon–Sun calendar week (default **4 workouts**, adjustable in Settings) awards **+1 point immediately** (max +1 per week).
   - Positive balance points bank as a cushion against future penalties.
 
 - **Blood Pressure Logging**
-  - Defaults to **120 / 80 mmHg** with `+` / `−` buttons in **1 mmHg** increments.
+  - Defaults to **130 / 80 mmHg** with `+` / `−` buttons in **1 mmHg** increments.
   - Automatically calculates **Pulse Pressure** (`Systolic − Diastolic`).
   - Supports multiple timestamped readings per day, saved locally and batch-synced to a dedicated **`BloodPressure`** tab in Google Sheets the next day.
 
 - **Exercise, Sleep & Weekly Weigh-In**
-  - Track 5 exercise pillars (**Zone 2, Zone 5, Strength, Flexibility, Balance**) with optional minutes and weekly session targets.
-  - Track nightly sleep hours against your target.
-  - Weekly weigh-in with a 7-day cooldown guard and automatic BMI calculation & classification.
+  - Track 5 exercise pillars (**Boot Camp** `2/wk`, **Strength** `1/wk`, **Sprints/4x4s** `1/wk`, **Zone 2 Run/Walk** `1/wk`, **Yoga** `1/wk`) with optional minutes and weekly session targets.
+  - Track nightly sleep hours with `+` / `−` steppers in **0.25 hr (15-minute)** increments (default entry **7 hrs**, target **7.5 hrs**).
+  - Weekly weigh-in with `+` / `−` steppers in **0.1 lb** increments (starting from your most recent weigh-in, displayed to 1 decimal place), a 7-day cooldown guard, and automatic BMI calculation & classification.
 
 - **Progress & History**
   - View Week, Month, or All-Time summaries, weekly exercise goal bars, trend charts, and an interactive calendar to jump to any past day.
@@ -45,7 +45,7 @@ daily-tracker-main/
 ├── manifest.webmanifest     # PWA home-screen install metadata
 ├── README.md                # This documentation
 ├── styles.css               # Light/dark theme, 3 accents, mobile-first styles
-├── sw.js                    # Service worker for offline caching (daily-tracker-v3)
+├── sw.js                    # Service worker for offline caching (daily-tracker-v4)
 ├── google-apps-script/
 │   └── Code.gs              # Google Sheets Web App backend (DailyLog & BloodPressure)
 ├── icons/                   # App icons (SVG & PNG)
